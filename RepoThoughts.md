@@ -70,3 +70,17 @@ cross platform, but it seems to have less support than Salt these days.
 [Fabric](http://docs.fabfile.org) is an alternative, but again, it
 has less traction than Salt, and seems to be more push oriented. Salt
 seems to deal with offline servers better than Fabric or Puppet.
+
+Here are some good comparisons:
+
+* [Moving away from Puppet: SaltStack or Ansible?](http://ryandlane.com/blog/2014/08/04/moving-away-from-puppet-saltstack-or-ansible/)
+* [Salt vs. Ansible](http://jensrantil.github.io/salt-vs-ansible.html)
+* [Managing Linux server configs with the SaltStack](http://techarena51.com/index.php/getting-started-with-saltstack/)
+#### RPM-based
+
+For the most part, we'll be dealing with Linux systems. The installers
+for Windows and Darwin are for bootstrapping VirtualBox.
+
+In the past, we have used RPM-based configuration management, that is,
+all the changes were made by RPMs themselves. This makes the deployment
+manager much simpler.
