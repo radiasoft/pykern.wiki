@@ -76,6 +76,7 @@ Here are some good comparisons:
 * [Moving away from Puppet: SaltStack or Ansible?](http://ryandlane.com/blog/2014/08/04/moving-away-from-puppet-saltstack-or-ansible/)
 * [Salt vs. Ansible](http://jensrantil.github.io/salt-vs-ansible.html)
 * [Managing Linux server configs with the SaltStack](http://techarena51.com/index.php/getting-started-with-saltstack/)
+
 #### RPM-based
 
 For the most part, we'll be dealing with Linux systems. The installers
@@ -84,3 +85,26 @@ for Windows and Darwin are for bootstrapping VirtualBox.
 In the past, we have used RPM-based configuration management, that is,
 all the changes were made by RPMs themselves. This makes the deployment
 manager much simpler.
+
+#### Guests and hosts
+
+Is a VM a separate system to be maintained from the host system? It seems so.
+The guest and host need to run separate updaters, because they are different
+targets.
+
+A host needs to instatiate a guest. Once installed, the host needs to checkin
+on the guest periodically to make sure it stays running. This can be part
+of the host's configuration. There may be multiple hosts.
+
+A host version is related to a guest version. The relationship is such that
+a guest depends on the host version, not the reverse. It probably has to be
+a `>=` relationship like `pip` allows.
+
+With Salt, the client will install a minion. The minion needs to have a key
+on the master. That should be delivered by the bootstrap, not blindly accepted
+by the master. There probably needs to be an account to identify the minion, too.
+That would be the only way the minion would get its key so that we would know
+which user (email) is bound to which client.
+
+The host will have to provide a different Salt key to the guest. This
+needs to be communicated with the bootstrap.
