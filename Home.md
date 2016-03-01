@@ -1,4 +1,4 @@
-### Discussions about the design of PyBivio
+### Discussions about the design of PyKern
 
 #### History
 
