@@ -12,7 +12,7 @@ pykern setup.py develop
 
 This will give you all you need to run the project and upload it to PyPI.
 
-### Configuring PyPI
+### Test PyPI
 
 When you setup PyPI, you should start with the
 [test site](https://testpypi.python.org). The packages should be registered
@@ -20,8 +20,69 @@ with the `builder` user. First click on `Package submission` on the left side:
 
 ![Package Submission Link](i/pypi-package-submission.png)
 
+Then upload the `PKG-INFO` file that was created by `pykern setup.py develop`.
+It's located in, e.g. `~/src/radiasoft/rs_synergia/rs_synergia.egg-info/PKG-INFO`:
 
+![Upload PKG-INFO](i/pypi-pkg-info.png)
 
+At this point testpypi is ready to go.
+
+### Travis
+
+We use Travis for continuous integration and deployment. You login
+to [[travis-ci.org]] with your GitHub credentials. You'll have to authorize
+Travis to access GitHub. Click on `My Repositories` on the left side the page:
+
+![Add a repository](i/travis-all-repositories.png)
+
+Then [click on Radisoft](https://travis-ci.org/profile/radiasoft):
+
+![Radiasoft link](i/travis-radiasoft.png)
+
+You'll see a list of all the GitHub repos, turn on the repo you want:
+
+![Turn on repo](i/travis-turn-on-repo.png)
+
+Go to Settings by clicking on the little gear just to the left of the
+repo name to get to settings. Turn on `Build only if .travis.yml is
+present` and turn off `Build pull requests`:
+
+![Travis Settings](travis-settings.png)
+
+On Settings, add three environment variables: `PKSETUP_PYPI_IS_TEST=1`,
+`PKSETUP_PYPI_USER=****`, and `PKSETUP_PYPI_PASSWORD='*****'`. Make sure that
+`Display value in build log` is `OFF` for the user and password. Here's
+what it should look like:
+
+![Travis Environment](i/travis-env.png)
+
+Make sure you quote the value for PKSETUP_PYPI_PASSWORD, e.g.
+
+```text
+PKSETUP_PYPI_PASSWORD    'my password'
+```
+
+This is a normal bash quoting, because Travis doesn't quote automatically.
+
+Go back to your git clone, and commit a small change to initiate the build.
+You'll see something like this under Builds:
+
+![Travis Build](i/travis-build.png)
+
+If all goes well, it should turn green, and you package will be deployed on
+Test PyPI.
+
+### PyPI
+
+Once you are sure the package is deploying successfully to Test PyPI,
+configure it to deploy to PyPI.
+
+You'll need to register it with PyPI just as you did with Test PyPI.
+
+Change the credentials in Travis to the PyPI credentials. Don't
+forget to delete `PKSETUP_PYPI_IS_TEST` from the Travis environment.
+
+Kick off a build by commiting a change to the repo (master branch)
 
 https://testpypi.python.org/pypi?%3Aaction=submit_form
 [pykern.pksetup.pkdeploy](http://pykern.readthedocs.org/en/latest/pykern.html#pykern.pksetup.PKDeploy)
@@ -33,33 +94,35 @@ as follows:
 
 All the pieces are in place at this point.
 
-### Configuring GitHub
+### ReadTheDocs
 
-Make sure you add `builder-radiasoft` as an admin of the GitHub repo:
+To compile the documentation on ReadTheDocs, you'll need to import the project.
+Go to
+[ReadTheDocs Dashboard](https://readthedocs.org/dashboard/) and click on
+`Import a Project`:
 
+![Import a Project](i/readthedocs-import.png)
 
+This will show you a list of repositories, click on the `[+]` next to the
+repository you want to import:
 
-#### Travis
+![Select Repo](i/readthedocs-repo.png)
 
-make sure escape PKSETUP_PYPI_PASSWORD 'foo'
+Select the Edit advanced project options and click Next:
 
-###
+![Advanced Options](i/readthedocs-advanced-options.png)
 
-The first step towards
-Since rs_synergia was setup with pykern projex, it's fairly easy.
+Enter a description. Select Python Programming Language.
+Fill in Project homepage to GitHub repo URL. Then click Finish:
 
-First step is to register on testpypi.python.org. We may want to have a shared login, e.g. radiasoft, since you can't register organizations. I can set that up if you want. We'll do the same for pypi.python.org, but we should start with test.
+![Setup ReadTheDocs](i/readthedocs-setup.png)
 
-Next register with travis-ci.org. I think you'll automatically be given access to our repos. There's a page where you can turn on a repo build. You'll need to update the settings for the project to have three variables:
+Click on Admin button and then Advanced Settings (on the left):
 
-PKSETUP_PYPI_IS_TEST=1
-PKSETUP_PYPI_PASSWORD=secret
-PKSETUP_PYPI_USER=secret
+![ReadTheDocs Advanced Settings](i/readthedocs-advanced-settings.png)
 
-There doesn't seem to be a way to add these globally, just per project.
+Check `Install your project inside a virtualenv`. Set the Default Version to `latest`. Click Submit:
 
-I'd also recommend adding readthedocs.org so we have online documentation like pykern.readthedocs.org. There's configuration here you need to set. We use Napoleon Sphinx for documentation, which parses the Google Python Coding Style. Read Marching toward Legible Docstrings for more details.
+![ReadTheDocs Advanced Settings](i/readthedocs-advanced-settings2.png)
 
-Perhaps it would be interesting to create a screencast of this process and/or create a wiki page with screenshots. It's unfortunately a very manual process.
-
-https://github.com/radiasoft/pykern/wiki/PythonDoc
+You may want to edit `docs/index.rst` with a longer description.
