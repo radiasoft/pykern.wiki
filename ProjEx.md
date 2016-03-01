@@ -18,7 +18,7 @@ When you setup PyPI, you should start with the
 [test site](https://testpypi.python.org). The packages should be registered
 with the `builder` user. First click on `Package submission` on the left side:
 
-![Package Submission Link](i/pypi-package-submission.png]
+![Package Submission Link](i/pypi-package-submission.png)
 
 
 
