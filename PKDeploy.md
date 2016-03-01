@@ -1,0 +1,33 @@
+# PKDeploy: PyPI, Travis, and ReadTheDocs Automation
+
+[pykern.pksetup.pkdeploy](http://pykern.readthedocs.org/en/latest/pykern.html#pykern.pksetup.PKDeploy)
+provides full automation for
+[PyPI](https://pypi.python.org/pypi), [Travis](http://travis-ci.org), and [ReadTheDocs](http://readthedocs.og).
+You start by using 
+[pykern.pkcli.projex](http://pykern.readthedocs.org/en/latest/pykern.html#pykern.pkcli.projex)
+as follows:
+
+```bash
+git clone https://github.com/radiasoft/rs_new_project
+```
+
+### Start with Projex
+
+The first step towards 
+Since rs_synergia was setup with pykern projex, it's fairly easy.
+
+First step is to register on testpypi.python.org. We may want to have a shared login, e.g. radiasoft, since you can't register organizations. I can set that up if you want. We'll do the same for pypi.python.org, but we should start with test.
+
+Next register with travis-ci.org. I think you'll automatically be given access to our repos. There's a page where you can turn on a repo build. You'll need to update the settings for the project to have three variables:
+
+PKSETUP_PYPI_IS_TEST=1
+PKSETUP_PYPI_PASSWORD=secret
+PKSETUP_PYPI_USER=secret
+
+There doesn't seem to be a way to add these globally, just per project.
+
+I'd also recommend adding readthedocs.org so we have online documentation like pykern.readthedocs.org. There's configuration here you need to set. We use Napoleon Sphinx for documentation, which parses the Google Python Coding Style. Read Marching toward Legible Docstrings for more details. 
+
+Perhaps it would be interesting to create a screencast of this process and/or create a wiki page with screenshots. It's unfortunately a very manual process. 
+
+https://github.com/radiasoft/pykern/wiki/PythonDoc
