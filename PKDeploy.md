@@ -9,9 +9,24 @@ as follows:
 
 ```bash
 git clone https://github.com/radiasoft/rs_new_project
+cd rs_new_project
+pykern projex init_rs_tree 'New project description'
+pykern setup.py develop
 ```
 
-### Start with Projex
+All the pieces are in place at this point.
+
+### Configuring GitHub
+
+Make sure you add `builder-radiasoft` as an admin of the GitHub repo:
+
+
+
+#### Travis
+
+make sure escape PKSETUP_PYPI_PASSWORD 'foo'
+
+###
 
 The first step towards 
 Since rs_synergia was setup with pykern projex, it's fairly easy.
