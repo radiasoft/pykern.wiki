@@ -15,6 +15,84 @@ FIFO.
 **All these hints have exceptions.** However, please limit them
 for the sake of your users.
 
+### POSIT: Assume the existence of
+
+I propose in this section a new term for comments called `POSIT`, which documents
+the implied connections or assumptions in the subsequent piece of code. It's
+different than an assertion, which can be tested (asserted). When you posit
+a state in a piece of software, you are documenting a connection with another
+piece of code that cannot coupled expliclity through a bound reference. The
+reason might be explained in the posited comment, but it is not necessary.
+The purpose is merely to document the implicit connection between two or more
+pieces of code so that the reader can find all places related to the `POSIT`.
+
+Sometimes it is easier (lazier, cleaner?) to make an implied connection between two
+pieces of code. It's a hard problem to always create explicitly bound names for
+things to be used in common with disparate code. Sometimes these unbound connections
+are posited in two different programming languages, two different systems/repos,
+etc.
+
+We make a lot of suppositions in software. Many are almost postulates. For example,
+we assume the following commands on "Unix" (another basket of assumptions)
+do the same thing:
+
+```bash
+cd
+cd $HOME
+cd ~
+cd ~$USER
+```
+
+No one would argue that these are all mean the same thing. There are
+syntactic differences and an error (environment variable references
+should be quoted). Yet, the concept being named by these four commands
+is the same.
+
+It's important to acknowledge that command sequences are names for
+things. They identify the action know as "switching the execution
+thread's current directory to the user's home directory."  This
+concept is important. It's the premise of all programming. The web
+relies on this view of naming: A link/URL/URI/etc. is binds a remote
+procedure call and its arguments into a single, structure name. We
+save that name in bookmarks and include it in email messages and
+documents such as this one.
+
+Links do get "broken", which is a good thing. You have a name for
+something, and that name no longer refers to it. You get an error
+message. It is not posited that the name shall stay in existence
+forever. A "404" is a really important part of the web, because
+it's [fail fast](https://en.wikipedia.org/wiki/Fail-fast), which
+is a very important principle in software.
+
+When a value becomes
+[unposited](https://en.wiktionary.org/wiki/unposited),
+you won't necessarily fail fast. You probably can't know
+how the posited value. Something might fail, but you might
+not know why. The definition and reference are unbound,
+which means anything can happen, which is whatf makes
+posited values dangerous and something that should be avoided.
+
+Eventually/hopefully, the code will have some type of assertion,
+which will stop the execution of the program before real damage
+happens. This is the purpose of the `POSIT` comment, because
+it allows the reader to find the posited value in the neighborhood
+of the the failed assertion.
+
+So, when you are starting to make an assumption, you should
+write ilke these two examples:
+
+```bash
+# POSIT: "/jupyter" in salt-conf/srv/pillar/jupyterhub/base.yml
+local notebook_dir_base=jupyter
+```
+
+and
+
+```python
+# POSIT: notebook_dir_base in containers/radiasoft/beamsim-jupyter/build.sh
+'bind': '/home/{{ pillar.jupyterhub.jupyter_guest_user }}/jupyter',
+```
+
 #### Don't Exit or Print
 
 The introduction of web APIs has eliminated the problem of random error messages
