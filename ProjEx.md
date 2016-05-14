@@ -4,8 +4,8 @@ ProjEx is a tool that sets up a Python project. You invoke it in a fresh
 GitHub clone as follows:
 
 ```bash
-git clone https://github.com/radiasoft/rs_synergia
-cd rs_synergia
+git clone https://github.com/radiasoft/rssynergia
+cd rssynergia
 pykern projex init_rs_tree 'Support tools for Synergia'
 pykern setup.py develop
 ```
@@ -21,7 +21,7 @@ with the `builder` user. First click on `Package submission` on the left side:
 ![Package Submission Link](i/pypi-package-submission.png)
 
 Then upload the `PKG-INFO` file that was created by `pykern setup.py develop`.
-It's located in, e.g. `~/src/radiasoft/rs_synergia/rs_synergia.egg-info/PKG-INFO`:
+It's located in, e.g. `~/src/radiasoft/rssynergia/rssynergia.egg-info/PKG-INFO`:
 
 ![Upload PKG-INFO](i/pypi-pkg-info.png)
 
