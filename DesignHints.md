@@ -15,6 +15,23 @@ FIFO.
 **All these hints have exceptions.** However, please limit them
 for the sake of your users.
 
+### Give Information
+
+When an error occurs, give more information than you think the user
+might need. I was running into a problem with JupyterHub, and it
+was printing:
+
+```text
+docker: Operation not permitted
+```
+
+What operation? What parameter was causing the problem? It turned
+out it was an NFS issue with SELinux. That's not useful.
+
+Dump whatever data you might have. Catch exceptions on external
+operations and print the object and operation along with the
+error message.
+
 ### POSIT: Assume the existence of
 
 I propose in this section a new term for comments called `POSIT`, which documents
