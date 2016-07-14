@@ -110,7 +110,7 @@ and
 'bind': '/home/{{ pillar.jupyterhub.jupyter_guest_user }}/jupyter',
 ```
 
-#### Don't Exit or Print
+### Don't Exit or Print
 
 The introduction of web APIs has eliminated the problem of random error messages
 and system exits from APIs. The implementer of a web API cannot print error messages
@@ -152,3 +152,29 @@ the execution context, e.g. from whence the function is called, the
 process ID, and the user's browser. That context can be passed along
 with the error message to give the programmer a complete picture of
 what's going on.
+
+
+### Stick to Conventions
+
+Programming has been around long enough that we have some pretty
+good conventions to follow. Any organization should agree to a
+set of conventions and stick to them. The more conventions,
+the better. Why? Less thinking. Too much thought goes into
+arbitrary style decisions. Despite your brilliance, you aren't
+likely to think up something better than what 60+ years of programming
+high level languages.
+
+Being consistent is hard work at first, but you'll get used to it.
+It saves a lot of time, because you can read other people's code
+and know where to find things. We can also build tools around the
+style so that it makes it easier to program.
+
+In Python, we use the
+[Google Python Guide](https://google.github.io/styleguide/pyguide.html)
+for the most part. We use
+[Sphinx Napoleon Google Style Docstrings](http://sphinxcontrib-napoleon.readthedocs.io/en/latest/example_google.html).
+We follow [PEP 8](https://www.python.org/dev/peps/pep-0008/),
+of course.
+
+There are always exceptions, but less is really more in this
+case.
