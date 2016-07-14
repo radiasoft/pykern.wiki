@@ -47,7 +47,7 @@ Go to Settings by clicking on the little gear just to the left of the
 repo name to get to settings. Turn on `Build only if .travis.yml is
 present` and turn off `Build pull requests`:
 
-![Travis Settings](travis-settings.png)
+![Travis Settings](i/travis-settings.png)
 
 On Settings, add three environment variables: `PKSETUP_PYPI_IS_TEST=1`,
 `PKSETUP_PYPI_USER=****`, and `PKSETUP_PYPI_PASSWORD='*****'`. Make sure that
@@ -121,8 +121,18 @@ Click on Admin button and then Advanced Settings (on the left):
 
 ![ReadTheDocs Advanced Settings](i/readthedocs-advanced-settings.png)
 
-Check `Install your project inside a virtualenv`. Set the Default Version to `latest`. Click Submit:
+Check `Install your project inside a virtualenv`.
 
-![ReadTheDocs Advanced Settings](i/readthedocs-advanced-settings2.png)
+![ReadTheDocs Advanced Settings: virtualenv](i/readthedocs-advanced-settings2.png)
+
+Set the Default Version to `latest`.
+
+![ReadTheDocs Advanced Settings: Default Version](i/readthedocs-advanced-settings3.png)
+
+Check `Give the virtual environment access to the global site-packages dir`:
+
+![ReadTheDocs Advanced Settings: Default Version](i/readthedocs-advanced-settings4.png)
+
+Finally, click Submit.
 
 You may want to edit `docs/index.rst` with a longer description.
