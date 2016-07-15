@@ -11,7 +11,7 @@ stick around, and without tests, it gets more and more brittle
 to the point where only a few people know how to maintain and
 extend it. This is not a path to scientific advancement.
 
-Testing is an emperical science in its simplest form. Each test
+Testing is an empirical science in its simplest form. Each test
 case proposes a hypothesis, a method for validating the hypthosis,
 and an expected result. The difference with the physical sciences
 is that when a hypthosesis is disconfirmed, you have two paths:
@@ -22,12 +22,11 @@ This last point is crucial. When laws change on both sides of
 the hypthothesis, you need a process in addition to the scientific
 method to ensure codes remain stable. The first and most important
 one is continuous integration and validation so that disconfirmations
-are caught and repaired before the code's "universe" collapses.
-Not good.
+are caught and repaired before the code becomes invalid.
 
 Another major reason to write automated tests is to leverage
 computers at what they are good at: known, repetitive tasks.
-Each software change can typically be validated seconds without
+Each software change can typically be validated in seconds without
 any attention, and if done right, without your involvement:
 source repositories notify test runners, which in turn
 notify you of disconfirmations.
