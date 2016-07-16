@@ -25,7 +25,7 @@ pykern projex -h
 ```
 
 However, you may also want to look at 
-[the source code for projex.py](../pykern/blob/master/pykern/pkcli/projex.py).
+[the source code for projex.py](../blob/master/pykern/pkcli/projex.py).
 
 ### Test PyPI
 
