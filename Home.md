@@ -42,16 +42,16 @@ ended up wrapping many of the CPAN modules as we built [our first
 SaaS site](http://www.bivio.com) in Perl, way back in 1999.
 
 In a nutshell, we know we are going to need to enhace and to replace
-Python modules. That's why we need PyBivio.
+Python modules. That's why we need PyKern.
 
 #### The Name
 
 Java got naming right. The naming chaos in PyPI and CPAN creates unnecessary naming
 difficulties. There were naming conflicts with BOP modules and anything in CPAN.
 
-PyBivio (or pybivio) is a globally unique name (we own various
+PyKern (or pykern) is a globally unique name (we own various
 domains).  We don't have to worry about naming conflicts with any
-other modules if all our modules begin with pybivio.
+other modules if all our modules begin with pykern.
 
 #### One Package
 
@@ -64,7 +64,7 @@ It's common practice to install large numbers of packages with a base
 installation of a programming language.  The basic Python installion
 comes with over 400 modules. Perl is similar with over 500 modules. If
 you install [Anaconda](https://store.continuum.io/cshop/anaconda/)
-the Python distro from Continuum, you get over 13K modules. PyBivio
+the Python distro from Continuum, you get over 13K modules. PyKern
 is in good company.
 
 You also don't need to worry about something not being there. There
@@ -73,7 +73,7 @@ visible.
 
 #### Design Thoughts
 
-The following wiki pages discuss our thinking on various modules in PyBivio:
+The following wiki pages discuss our thinking on various modules in PyKern:
 
 * [[ConfigurationThoughts]]
 * [[ImportThoughts]]
