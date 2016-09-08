@@ -33,20 +33,6 @@ cd docs
 make html
 ```
 
-Some rules:
-
-* `__init__` methods should not be documented. Use class level docstring. Napoleon is
-hardwired to not include `__init__`.
-* Use docstrings for attributes in __init__ like this:
-```python
-self.param1 = arg1
-"""some description of param1"""
-```
-* Use `#:` for class and module attribute doc:
-```python
-#: some docstring for the attr
-the_attr = 33
-```
 
 
 
