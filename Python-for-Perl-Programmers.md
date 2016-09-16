@@ -350,3 +350,21 @@ which allows some pretty interesting operations by value, e.g.
 >>> range(8)[1::2]
 [1, 3, 5, 7]
 ```
+
+### wat: 1 < {}
+
+If you haven't seen it yet, [the WAT talk](https://www.destroyallsoftware.com/talks/wat) iz da besta.
+
+Now, let's talk about Python:
+
+```python
+$ python 
+>>> -1 < {}
+True
+>>> 0 < {}
+True
+>>> 1 < {}
+True
+```
+
+WAT?
