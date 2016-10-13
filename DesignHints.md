@@ -1,4 +1,4 @@
-### Design Hints
+# Design Hints
 
 We all have opinions about good design. Here are a couple of good,
 short papers about software design:
@@ -6,7 +6,7 @@ short papers about software design:
 * [Hints on Computer System Design](http://research.microsoft.com/en-us/um/people/blampson/33-Hints/WebPage.html) by [Butler Lampson](https://en.wikipedia.org/wiki/Butler_Lampson)
 * [Taste for Makers](http://www.paulgraham.com/taste.html) by [Paul Graham](https://en.wikipedia.org/wiki/Paul_Graham_(computer_programmer))
 
-### Random Hints
+## Random Hints
 
 The rest of this page is a collection of principles, which you might
 find useful.  They'll be organized over time. They are written in
@@ -15,7 +15,7 @@ FIFO.
 **All these hints have exceptions.** However, please limit them
 for the sake of your users.
 
-### Give Information
+## Give Information
 
 When an error occurs, give more information than you think the user
 might need. I was running into a problem with JupyterHub, and it
@@ -32,7 +32,7 @@ Dump whatever data you might have. Catch exceptions on external
 operations and print the object and operation along with the
 error message.
 
-### POSIT: Assume the existence of
+## POSIT: Assume the existence of
 
 I propose in this section a new term for comments called `POSIT`, which documents
 the implied connections or assumptions in the subsequent piece of code. It's
@@ -110,7 +110,7 @@ and
 'bind': '/home/{{ pillar.jupyterhub.jupyter_guest_user }}/jupyter',
 ```
 
-### Don't Exit or Print
+## Don't Exit or Print
 
 The introduction of web APIs has eliminated the problem of random error messages
 and system exits from APIs. The implementer of a web API cannot print error messages
@@ -178,3 +178,96 @@ of course.
 
 There are always exceptions, but less is really more in this
 case.
+
+## Avoid Magic Names
+
+The [sh](https://amoffat.github.io/sh/) module dynamically imports
+names like this:
+
+```python
+sh.ls('/')
+```
+
+The `ls` name does not exist in the module `sh`. It's dynamically
+generated through some quite complex code. The intention is to save
+the user "boilerplate".
+
+The purpose of `sh` is to run shell commands. `/bin/sh` does this,
+too. If you find yourself writing a lot of shell commands in a row,
+the best thing to do is use `/bin/sh` or alternatively use
+`itertools` or a loop to reduce the repetion.
+
+Magic names should be used very rarely, because they make reading
+code very difficult. You have to assume that people will want to
+chase references. Make it easy for them.
+
+Another type of magic name is an operator overload. There
+was a time when people were afraid that operator overloading
+would corrupt languages like C++. That didn't really
+happen, but it seeems to be pattern Python. SQLAlchemy uses
+`==` to mean "create a join" to be evaluated when the statement
+executes. That's arguably useful syntax, but it could be just as
+easy to say `x.join(y)`. That's polymorphism, too, but it's
+easier to find when grepping and clearer what's going on.
+
+It's important to understand that inline operators in math
+are the way they are because they are used frequently, and
+brevity is something valuable in this case. It's also
+arguable that simply saying `add` is not exactly onerous.
+
+Using overloaded operators has a subtle cost in long term
+maintenance: you can't easily find all uses of a particular
+method. For example, `py.path` uses `/` to mean concatenation,
+but within a string, a `/` means something different (a literal).
+This is significant, because:
+
+```python
+>>> os.chdir('/tmp')
+>>> py.path.local('a/b')
+local('/tmp/a/b')
+>>> py.path.local('a')/py.path.local('b')
+local('/tmp/a/tmp/b')
+```
+
+That's a problem. Is it a bug? If it is a bug and the semantics
+of `py.path` changes such that it produces the same result,
+all the existing uses of the `/` operator may need to be fixed.
+(This is identical to the Python 3 change to `/`, btw.) How do you
+find all uses of `/`? If the name of the method was `join_paths`,
+it would be a lot easier to find all uses.
+
+## Temporary Directories
+
+[pkunit.work_dir](https://github.com/radiasoft/pykern/blob/9bd67d13dd8b0e2d9d2f087627327b1a5b54e022/pykern/pkunit.py#L226)
+creates a directory relative to the test that executes the
+function. The directory stays around after the test finishes.
+The name is constant. This means you can always find the "work"
+done during the test after the test runs either successfully
+or not. This facilitates debugging.
+
+If you must have a temporary file or directory that disappears after
+a program runs, make sure you can override the removal in
+an obvious way. That's not how
+[tempfile.TemporaryFile](https://docs.python.org/2/library/tempfile.html)
+works. This tool makes it hard to debug code which generates other
+code, which is already hard enough to debug.
+
+## Qualify Imports
+
+The purpose of `from` is bring names into another module without
+further qualification. Any serious Python programmer never
+imports with `*`, but even important module attributes
+explicitly is often unnecessary or confusing. If you end up
+using a reference from another module multiple times, the
+Rule of Three would say to encapsulate that use to avoid
+repeating yourself. If you don't, then the further qualification
+necessary to use a module's attribute is not only
+clearer, but also not much extra typing.
+
+When maintaining lots of code, you are unlikely to know all
+the modules involved. You need an easy path to finding the
+code and/or documentation. Unqualified imports require an
+extra step for the reader to chase down the reference.
+The writer is increasing readability at the moment of writing,
+not for the reader who shows up two years later to figure
+out a bug.
