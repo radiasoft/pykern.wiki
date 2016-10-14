@@ -271,3 +271,19 @@ extra step for the reader to chase down the reference.
 The writer is increasing readability at the moment of writing,
 not for the reader who shows up two years later to figure
 out a bug.
+
+## Versions in requirements.txt
+
+When you specify a package, avoid specifying a version. With Docker,
+we will get the latest version of the package unless otherwise
+specified.
+
+The problem with specifying a version is that you get version
+conflict very easily with other packages that require newer versios
+of the package.
+
+With local libraries, you can accidentally get your "editable versions"
+uninstalled. Unfortunately, an "editable version" has a version
+number specified, and that version doesn't increase as you edit the
+code. It stays the same. If a newer version of the library gets
+installed in pip, a pip install might install the library twice.
