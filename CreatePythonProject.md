@@ -10,7 +10,7 @@ First, create a RadiaSoft GitHub repository with no files. I've ​used `rssyner
 cd ~/src/radiasoft/
 git clone https://github.com/radiasoft/rsfriction
 cd rsfriction
-pykern projex init_rs_tree 'Python library for simulating the dynamical friction force exerted on ions by magnetized electrons'
+pykern projex init-rs-tree 'Python library for simulating the dynamical friction force exerted on ions by magnetized electrons'
 git commit -am 'initial setup'
 git push
 python setup.py develop
