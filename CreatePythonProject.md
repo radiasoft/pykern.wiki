@@ -144,10 +144,6 @@ Set the Default Version to `latest`.
 
 ![ReadTheDocs Advanced Settings: Default Version](i/readthedocs-advanced-settings3.png)
 
-Check `Give the virtual environment access to the global site-packages dir`:
-
-![ReadTheDocs Advanced Settings: Default Version](i/readthedocs-advanced-settings4.png)
-
 Finally, click Submit.
 
 You may want to edit `docs/index.rst` with a longer description.
