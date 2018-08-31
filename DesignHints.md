@@ -27,6 +27,11 @@ for the sake of your users.
 
 [Once and Only Once (OAOO)](http://wiki.c2.com/?OnceAndOnlyOnce)
 
+## Explicit Coupling: Bind values programmatically through names
+
+Constants are the most obvious example of this principle, and
+encapsulation is the more general concept.
+
 ## Gelignite Screwdrivers
 
 Brian Reid helped deal with the
