@@ -15,6 +15,14 @@ FIFO.
 **All these hints have exceptions.** However, please limit them
 for the sake of your users.
 
+## YAGNI: Keep it simple, stupid
+
+[You Aren't Gonna Need It (YAGNI)](http://wiki.c2.com/?YouArentGonnaNeedIt)
+
+## OAOO: Don't repeat yourself
+
+[Once and Only Once (OAOO)](http://wiki.c2.com/?OnceAndOnlyOnce)
+
 ## Gelignite Screwdrivers
 
 Brian Reid helped deal with the
