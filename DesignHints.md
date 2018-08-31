@@ -15,6 +15,10 @@ FIFO.
 **All these hints have exceptions.** However, please limit them
 for the sake of your users.
 
+## Fail Fast:
+
+[Fail Fast](https://en.wikipedia.org/wiki/Fail-fast)
+
 ## YAGNI: Keep it simple, stupid
 
 [You Aren't Gonna Need It (YAGNI)](http://wiki.c2.com/?YouArentGonnaNeedIt)
@@ -84,6 +88,29 @@ reason might be explained in the posited comment, but it is not necessary.
 The purpose is merely to document the implicit connection between two or more
 pieces of code so that the reader can find all places related to the `POSIT`.
 
+So, when you are starting to make an assumption, you should
+write it like these two examples:
+
+```bash
+# POSIT: "/jupyter" in salt-conf/srv/pillar/jupyterhub/base.yml
+local notebook_dir_base=jupyter
+```
+
+and
+
+```python
+# POSIT: notebook_dir_base in containers/radiasoft/beamsim-jupyter/build.sh
+'bind': '/home/{{ pillar.jupyterhub.jupyter_guest_user }}/jupyter',
+```
+
+When a value becomes
+[unposited](https://en.wiktionary.org/wiki/unposited),
+you won't necessarily fail fast. You probably can't know
+how the posited value. Something might fail, but you might
+not know why. The definition and reference are unbound,
+which means anything can happen, which is what makes
+posited values dangerous and something that should be avoided.
+
 Sometimes it is easier (lazier, cleaner?) to make an implied connection between two
 pieces of code. It's a hard problem to always create explicitly bound names for
 things to be used in common with disparate code. Sometimes these unbound connections
@@ -121,35 +148,6 @@ message. It is not posited that the name shall stay in existence
 forever. A "404" is a really important part of the web, because
 it's [fail fast](https://en.wikipedia.org/wiki/Fail-fast), which
 is a very important principle in software.
-
-When a value becomes
-[unposited](https://en.wiktionary.org/wiki/unposited),
-you won't necessarily fail fast. You probably can't know
-how the posited value. Something might fail, but you might
-not know why. The definition and reference are unbound,
-which means anything can happen, which is whatf makes
-posited values dangerous and something that should be avoided.
-
-Eventually/hopefully, the code will have some type of assertion,
-which will stop the execution of the program before real damage
-happens. This is the purpose of the `POSIT` comment, because
-it allows the reader to find the posited value in the neighborhood
-of the the failed assertion.
-
-So, when you are starting to make an assumption, you should
-write ilke these two examples:
-
-```bash
-# POSIT: "/jupyter" in salt-conf/srv/pillar/jupyterhub/base.yml
-local notebook_dir_base=jupyter
-```
-
-and
-
-```python
-# POSIT: notebook_dir_base in containers/radiasoft/beamsim-jupyter/build.sh
-'bind': '/home/{{ pillar.jupyterhub.jupyter_guest_user }}/jupyter',
-```
 
 ## Don't Exit or Print
 
