@@ -15,6 +15,39 @@ FIFO.
 **All these hints have exceptions.** However, please limit them
 for the sake of your users.
 
+## Gelignite Screwdrivers
+
+Brian Reid helped deal with the
+[Stanford Breakins in 1986](http://catless.ncl.ac.uk/Risks/3/56#subj1.1).
+He got a lot of hate mail (for being the messenger). He responded
+with an admonition:
+[do not make screwdriver handles out of plastic explosives](http://n99.us/reid).
+This would seem obvious, of course, but it is a hard lesson to internalize.
+
+A modern day example of a gelignite screwdriver is `app.config['SECRET_KEY']`
+in [Flask](http://flask.pocoo.org). Miguel Grinberg, author of Flask
+and its gelignitely-named `SECRET_KEY` feature,
+[warns programmers](https://blog.miguelgrinberg.com/post/how-secure-is-the-flask-user-session):
+
+> Many times I hear people say that user sessions in Flask are
+> encrypted, so it is safe to write private information in them. Sadly,
+> this is a misconception that can have catastrophic consequences for
+> your applications and, most importantly, for your users.
+
+Names are important, and `SECRET_KEY` was a poor choice. A better one
+would be `COOKIE_HASH_PRIVATE_KEY`. The word `SECRET_KEY` has nothing
+to do with secrets except that the value should be kept secret (private).
+The `SECRET_KEY` is a private value used to ensure the integrity of
+the hash of the *clear text* cookie value. Flask cookies are sent in
+the clear albeit obfuscated so it's pretty easy to assume that `SECRET_KEY`
+is used to encrypt the cookie, which is merely compressed, not encrypted.
+
+It's unclear why Flask does not encrypt the cookie to ensure integrity
+and privacy. If that was done, it would be a well-designed tool. Instead,
+not only is it is poorly designed, it tricks the programmer into thinking it
+does something it doesn't. All the blog entries in the world (including this
+one) won't prevent programmers from misusing it.
+
 ## Give Information
 
 When an error occurs, give more information than you think the user
@@ -154,7 +187,7 @@ with the error message to give the programmer a complete picture of
 what's going on.
 
 
-### Stick to Conventions
+## Stick to Conventions
 
 Programming has been around long enough that we have some pretty
 good conventions to follow. Any organization should agree to a
@@ -287,3 +320,5 @@ uninstalled. Unfortunately, an "editable version" has a version
 number specified, and that version doesn't increase as you edit the
 code. It stays the same. If a newer version of the library gets
 installed in pip, a pip install might install the library twice.
+
+##
