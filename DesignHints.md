@@ -15,7 +15,51 @@ FIFO.
 **All these hints have exceptions.** However, please limit them
 for the sake of your users.
 
-## Fail Fast:
+## Differentiate Differences
+
+We often have to balance between doing the simplest thing (YAGNI) and
+not repeating yourself (OAOO). One reason for not OAOO is that you
+want to decrease the cognitive load on the reader. Here's an example
+of a sequence of code with a high cognitive load:
+
+```js
+axes.x.values = plotting.linspace(fullDomain[0][0], fullDomain[0][1], json.x_range[2]);
+axes.y.values = plotting.linspace(fullDomain[1][0], fullDomain[1][1], json.y_range[2]);
+axes.x.scale.domain(fullDomain[0]);
+axes.x.indexScale.domain(fullDomain[0]);
+axes.y.scale.domain(fullDomain[1]);
+axes.y.indexScale.domain(fullDomain[1]);
+```
+
+The differences:
+
+* `axes.x` and `axes.y`
+* `fulldomain[0]` and `fulldomain[1]`
+* `x_range` and `y_range`
+* rows neither alternate nor group `x` and `y`
+
+The problems with making programmatic:
+
+* `0` and `1` are alternate names for `x` and `y`
+* `x_range` and `y_range` aren't directly indexable
+
+Here's a refactoring assuming no global variables:
+
+```js
+var i = 0;
+for (d in ['x', 'y']) {
+    var f = fullDomain[i++];
+    var a = axes[d];
+    a.values = plotting.linspace(f[0], f[1], json[d + "_range"][2]);
+    a.scale.domain(f);
+    a.indexScale.domain(f);
+}
+```
+
+While this is more lines, each line is different. It reduces the cognitive load
+on the reader, because differences are differentiated.
+
+## Fail Fast
 
 [Fail Fast](https://en.wikipedia.org/wiki/Fail-fast)
 
