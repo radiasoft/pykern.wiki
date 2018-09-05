@@ -3,7 +3,7 @@
 We all have opinions about good design. Here are a couple of good,
 short papers about software design:
 
-* [Hints on Computer System Design](http://research.microsoft.com/en-us/um/people/blampson/33-Hints/WebPage.html) by [Butler Lampson](https://en.wikipedia.org/wiki/Butler_Lampson)
+* [Hints on Computer System Design](http://bwlampson.site/33-Hints/WebPage.html) by [Butler Lampson](https://en.wikipedia.org/wiki/Butler_Lampson)
 * [Taste for Makers](http://www.paulgraham.com/taste.html) by [Paul Graham](https://en.wikipedia.org/wiki/Paul_Graham_(computer_programmer))
 
 ## Random Hints
