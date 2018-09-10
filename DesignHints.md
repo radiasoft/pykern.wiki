@@ -86,7 +86,7 @@ The function could easily be a loop, and hoisting the loop invariant:
 def _pkg_static_paths(prefix, paths):
     root_len = len(str(pkresource.filename(''))
     return map(
-        lambda p: p if p[0] == '/' else str(static_file_path(prefix, p)),
+        lambda p: p if p[0] == '/' else str(static_file_path(prefix, p))[root_len:],
         paths,
     )
 ```
@@ -101,6 +101,44 @@ return list(
     ),
 )
 ```
+
+## Learn Libraries: There's an API for that
+
+Often there's an API for some code you are writing. 
+It's good to use other APIs. Then again, there's the anti-pattern: 
+a little copying is better than a little dependency. 
+This is where judgment comes in.
+
+In the previous section, we have:
+
+```py
+def _pkg_static_paths(prefix, paths):
+    root_len = len(str(pkresource.filename(''))
+    return map(
+        lambda p: p if p[0] == '/' else str(static_file_path(prefix, p))[root_len:],
+        paths,
+    )
+```
+
+`static_file_path` returns a 
+[`py.path.local`](https://py.readthedocs.io/en/latest/path.html#py-path-local-local-file-system-path),
+which can be used to compute the relative path. Really, though, this is computing a route from
+the pkresource so make a function for it, which describes what it is doing:
+
+```py
+def _pkg_static_paths(prefix, paths):
+    return map(
+        lambda p: p if p[0] == '/' else _static_file_uri(prefix, p),
+        paths,
+    )
+
+def _static_file_uri(prefix, path):
+    return '/' + pkresource.filename('').bestrelpath(static_file_path(prefix, path))
+```
+
+This is another case of a function use mismatch. `static_file_path` was only used in this case
+so really, that function could be eliminated. Also, `pkresource.filename('')` could be a
+constant.
 
 ## Differentiate Differences
 
