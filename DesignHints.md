@@ -15,6 +15,93 @@ FIFO.
 **All these hints have exceptions.** However, please limit them
 for the sake of your users.
 
+## Impedance Matches: Data structures align with algorithms
+
+When a data structure is misaligned with an algorithm, the code gets longer and more verbose. For example,
+
+```py
+paths = []
+for lf_prop in LOADED_FILE_PROPS:
+    paths.extend(
+        map(lambda file_name:
+            _pkg_relative_path_static(file_type + '/' + lf_prop.dir, file_name),
+            schema[lf_prop.source][file_type])
+    )
+return paths
+```
+
+LOADED_FILE_PROPS happens to be only used for this purpose and looks like:
+
+```py
+LOADED_FILE_PROPS = [
+   pkcollections.Dict(source='external', dir='ext'),
+   pkcollections.Dict(source='local', dir=''),
+]
+```
+
+A better data structure would be:
+
+```py
+LOADED_FILE_PROPS = (
+    ('external', 'ext'),
+    ('local', ''),
+)
+```
+
+And the algorithm is shorter and clearer:
+
+```py
+paths = []
+for prop, path in LOADED_FILE_PROPS:
+    paths.extend(
+        map(
+            lambda p: _pkg_relative_path_static(file_type + '/' + path, p),
+            schema[prop][file_type],
+        )
+    )
+return paths
+```
+
+Bonus change: Replacing `file_name` to `f` allows the lambda to be on one
+line, which makes it clearer. lambdas should be short. Ideally, `_pkg_relative_path_static`
+would be shorter, and can be, but thats another topic.
+
+## Functions match uses
+
+`_pkg_relative_path_static` in the previous section is actually used in this only one place.
+The use of the `lambda` means there's a problem with the definition of the private function.
+Here's the definition:
+
+```py
+def _pkg_relative_path_static(file_dir, file_name):
+    if file_name[0] == '/':
+        return file_name
+    root = str(pkresource.filename(''))
+    return str(static_file_path(file_dir, file_name))[len(root):]
+```
+
+The function could easily be a loop, and hoisting the loop invariant:
+
+```py
+def _pkg_static_paths(prefix, paths):
+    root_len = len(str(pkresource.filename(''))
+    return map(
+        lambda p: p if p[0] == '/' else str(static_file_path(prefix, p)),
+        paths,
+    )
+```
+
+Then the use becomes:
+
+```py
+return list(
+    itertools.chain_from_iterable(
+        _pkg_static_paths(file_type + '/' + p, schema[k][file_type]) 
+            for k, p in LOADED_FILE_PROPS,
+    ),
+)
+```
+
 ## Differentiate Differences
 
 We often have to balance between doing the simplest thing (YAGNI) and
