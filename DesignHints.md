@@ -188,6 +188,8 @@ on the reader, because differences are differentiated.
 
 [Fail Fast](https://en.wikipedia.org/wiki/Fail-fast)
 
+[Fail Fast by Jim Fowler](https://www.martinfowler.com/ieeeSoftware/failFast.pdf)
+
 ## YAGNI: Keep it simple, stupid
 
 [You Aren't Gonna Need It (YAGNI)](http://wiki.c2.com/?YouArentGonnaNeedIt)
