@@ -14,6 +14,9 @@ FIFO.
 
 **All these hints have exceptions.** However, please limit them
 for the sake of your users.
+## Dispatch, Don't Decorate
+
+https://www.viarob.com/my/page/Dispatch_Do_not_Decorate
 
 ## Impedance Matches: Data structures align with algorithms
 
