@@ -99,7 +99,7 @@ Then the use becomes:
 ```py
 return list(
     itertools.chain_from_iterable(
-        _pkg_static_paths(file_type + '/' + p, schema[k][file_type]) 
+        _pkg_static_paths(file_type + '/' + p, schema[k][file_type])
             for k, p in LOADED_FILE_PROPS,
     ),
 )
@@ -107,9 +107,9 @@ return list(
 
 ## Learn Libraries: There's an API for that
 
-Often there's an API for some code you are writing. 
-It's good to use other APIs. Then again, there's the anti-pattern: 
-a little copying is better than a little dependency. 
+Often there's an API for some code you are writing.
+It's good to use other APIs. Then again, there's the anti-pattern:
+a little copying is better than a little dependency.
 This is where judgment comes in.
 
 In the previous section, we have:
@@ -123,7 +123,7 @@ def _pkg_static_paths(prefix, paths):
     )
 ```
 
-`static_file_path` returns a 
+`static_file_path` returns a
 [`py.path.local`](https://py.readthedocs.io/en/latest/path.html#py-path-local-local-file-system-path),
 which can be used to compute the relative path. Really, though, this is computing a route from
 the pkresource so make a function for it, which describes what it is doing:
@@ -201,10 +201,18 @@ on the reader, because differences are differentiated.
 
 [Once and Only Once (OAOO)](http://wiki.c2.com/?OnceAndOnlyOnce)
 
-## Explicit Coupling: Bind values programmatically through names
+## Explicit Coupling: Bind values programmatically
 
-Constants are the most obvious example of this principle, and
-encapsulation is the more general concept.
+One way to bind values is through names. Constants are the most
+obvious example of this principle
+
+Encapsulation is the more general concept, where you rely on
+a module to abstract a value via a name, which you do not make
+any assumptions about.
+
+Use introspection to cascade values throughout a program. Do
+not assume a type, for example, use `type` to extract it.
+
 
 ## Gelignite Screwdrivers
 
