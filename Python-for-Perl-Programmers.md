@@ -226,7 +226,7 @@ def initialize_options()
 Dumps a lot of useful information:
 
 ```bash
-DISTUTILS_DEBUG=1 python setup.py install
+DISTUTILS_DEBUG=1 pip install -e .
 ```
 
 ### Duck Typing: Maps vs Sequences
