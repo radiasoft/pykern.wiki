@@ -136,9 +136,7 @@ Click on Admin button and then Advanced Settings (on the left):
 
 ![ReadTheDocs Advanced Settings](i/readthedocs-advanced-settings.png)
 
-Check `Install your project inside a virtualenv`.
-
-![ReadTheDocs Advanced Settings: virtualenv](i/readthedocs-advanced-settings2.png)
+DO NOT `Install your project inside a virtualenv`.
 
 Set the Default Version to `latest`.
 
