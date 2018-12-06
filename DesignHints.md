@@ -514,4 +514,9 @@ number specified, and that version doesn't increase as you edit the
 code. It stays the same. If a newer version of the library gets
 installed in pip, a pip install might install the library twice.
 
+More info about setup.py:
+* https://www.b-list.org/weblog/2018/apr/25/lets-talk-about-packages
+* https://packaging.python.org/discussions/install-requires-vs-requirements/ 
+* https://caremad.io/posts/2013/07/setup-vs-requirement/
+
 ##
