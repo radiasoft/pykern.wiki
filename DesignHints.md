@@ -505,7 +505,7 @@ we will get the latest version of the package unless otherwise
 specified.
 
 The problem with specifying a version is that you get version
-conflict very easily with other packages that require newer versios
+conflict very easily with other packages that require newer version
 of the package.
 
 With local libraries, you can accidentally get your "editable versions"
