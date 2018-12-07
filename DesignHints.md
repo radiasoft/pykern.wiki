@@ -519,4 +519,10 @@ More info about setup.py:
 * https://packaging.python.org/discussions/install-requires-vs-requirements/ 
 * https://caremad.io/posts/2013/07/setup-vs-requirement/
 
+## Multipass vs Backpatching
+
+[Backpatching](https://www.isi.edu/~pedro/Teaching/CSCI565-Spring14/Materials/Backpatching.pdf) can sneak into a design pretty easily, especially emergent designs. It starts out small, which is fine, but sometimes it gets big, and turns into convoluted control flow. At this point, you want to swtich to multipass programming. Fundamentally, backpatching was an optimization technique. In emergent design, it is cause by deferred refactoring.
+
+Example: RSConf was generating a file called `/etc/postfix/local-host-names` by having modules [backpatch the file](https://github.com/radiasoft/rsconf/blob/0dfee3dc2050a3458596462f429afc77919a48aa/rsconf/package_data/postfix/main.sh.jinja#L72). It also was backpatching `/etc/postfix/main.cf` using `postconf`. The [refactoring to multipass](https://github.com/radiasoft/rsconf/commit/a5b272106cd22a987328fa2eef37c647e3a8f41d) greatly simplified the code and [explicitly coupled](#explicit-coupling-bind-values-programmatically) at [build time](https://github.com/radiasoft/rsconf/blob/59c2cf13a1450dd8b66b84e7c3354ec740e3a11d/rsconf/component/bop.py#L46) instead of at run-time. This not only simplified the code it made it more robust.
+
 ##
