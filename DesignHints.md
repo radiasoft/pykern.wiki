@@ -65,6 +65,24 @@ you can always find the output message in your code. This is
 crucially important when you are trying to figure out a production
 problem in real-time.
 
+## Output Useful Information
+
+When an error occurs, give more information than you think the user
+might need. I was running into a problem with JupyterHub, and it
+was printing:
+
+```text
+docker: Operation not permitted
+```
+
+What operation? What parameter was causing the problem? It turned
+out it was an NFS issue with SELinux. The print statement
+didn't help with that.
+
+Dump whatever data you might have. Catch exceptions on external
+operations and log (don't print!) the object and operation along with
+the error message.
+
 ## Dispatch, Don't Decorate
 
 https://www.viarob.com/my/page/Dispatch_Do_not_Decorate
@@ -264,7 +282,6 @@ any assumptions about.
 Use introspection to cascade values throughout a program. Do
 not assume a type, for example, use `type` to extract it.
 
-
 ## Gelignite Screwdrivers
 
 Brian Reid helped deal with the
@@ -297,24 +314,6 @@ and privacy. If that was done, it would be a well-designed tool. Instead,
 not only is it is poorly designed, it tricks the programmer into thinking it
 does something it doesn't. All the blog entries in the world (including this
 one) won't prevent programmers from misusing it.
-
-## Give Information
-
-When an error occurs, give more information than you think the user
-might need. I was running into a problem with JupyterHub, and it
-was printing:
-
-```text
-docker: Operation not permitted
-```
-
-What operation? What parameter was causing the problem? It turned
-out it was an NFS issue with SELinux. The print statement
-didn't help with that.
-
-Dump whatever data you might have. Catch exceptions on external
-operations and log (don't print!) the object and operation along with
-the error message.
 
 ## POSIT: Assume the existence of
 
