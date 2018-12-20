@@ -14,6 +14,57 @@ FIFO.
 
 **All these hints have exceptions.** However, please limit them
 for the sake of your users.
+
+## Output for Programmers (logging)
+
+Programmers need to know what a program is doing at various stages of
+deployment. This type of output goes by many names: print, debug,
+trace, logging, etc.  We'll just call it output in this section.
+
+The first type of output is when you are first developing software.
+Programmers often put "naked print" statements. In Python this is
+`print` or `sys.stderr.write`. This is a problem if you forget that
+you left that print statement in the code. Then, in production,
+you'll see random, useless output, and usually not know where it
+came from.
+
+The next type of output is when you want to have a permanent output in
+production. In Python, people recommend to use the logging module for
+this. While that's not a "naked print", it is contextless output by
+default. In order to get context, you have to create a Logger object
+that puts the code execution context in the output. And, with logging,
+you have to specify a "level", which is a traditional means by which
+people specify the importance of the output. Usually, only a particular
+level (or higher) is output by default.
+
+Python's logging module is too complex for this last type of
+output: filtered, or what is sometimes called trace output. The idea
+is that you would turn on "debug" output for a whole system simply
+by changing a level from "info" to "debug" is silly. What you want is
+to know about something, e.g. show me all output related to socket I/O.
+You want to filter on the context with a regular expression or other
+complex filter, not a simple integer.
+
+In PyKern, the [pkdebug](https://pykern.readthedocs.io/en/latest/pykern.html)
+module defines these three cases clearly:
+
+* [pkdp](https://pykern.readthedocs.io/en/latest/pykern.html#pykern.pkdebug.pkdp) is used
+  for contextful output during development. It should never appear in commits,
+  and you can easily write a
+  [grep assertion](https://github.com/radiasoft/sirepo/blob/master/test.sh)
+  to validate that it doesn't appear in commits.
+* [pkdlog](https://pykern.readthedocs.io/en/latest/pykern.html#pykern.pkdebug.pkdlog)
+  is for permanent log messages that will always come out.
+* [pkdc](https://pykern.readthedocs.io/en/latest/pykern.html#pykern.pkdebug.pkdc)
+  is for filtered log messages that only come out when the filter is turned on.
+  Otherwise, they are almost no cost.
+
+All three methods output the context (including process id and
+timestamp, if configured) of the output call. This means that
+you can always find the output message in your code. This is
+crucially important when you are trying to figure out a production
+problem in real-time.
+
 ## Dispatch, Don't Decorate
 
 https://www.viarob.com/my/page/Dispatch_Do_not_Decorate
@@ -258,11 +309,12 @@ docker: Operation not permitted
 ```
 
 What operation? What parameter was causing the problem? It turned
-out it was an NFS issue with SELinux. That's not useful.
+out it was an NFS issue with SELinux. The print statement
+didn't help with that.
 
 Dump whatever data you might have. Catch exceptions on external
-operations and print the object and operation along with the
-error message.
+operations and log (don't print!) the object and operation along with
+the error message.
 
 ## POSIT: Assume the existence of
 
