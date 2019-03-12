@@ -15,6 +15,50 @@ FIFO.
 **All these hints have exceptions.** However, please limit them
 for the sake of your users.
 
+## Ensure Loops Exit
+
+Loops that depend on a single exit can be problematic. Consider this
+loop:
+
+```py
+while i:
+    i -= 1
+```
+
+If `i` is negative when it enters the loop, it will not behave like
+you expect. Rather, do this:
+
+```py
+while i <= 0:
+    i -= 1
+```
+
+This ensures the loop exits when `i` is outside the expected range.
+
+Another issue is when you are depending on an external event.
+For example, [this code](https://github.com/radiasoft/sirepo/commit/29931cdbf5da59662377fdf44c970a157ad48237#diff-4afccac8103315b280b64c917552a30eL51):
+
+```py
+while not srdb.runner_socket_path().exists():
+    time.sleep(0.1)
+```
+
+When depending on an external event, you should always have a timeout
+or some other counter that terminates the loop. If it never occurs,
+the loop will never terminate. Write the code this way:
+
+```py
+for _ in range(30):
+    if srdb.runner_socket_path().exists():
+        break
+    time.sleep(0.1)
+else:
+    pkunit.pkfail('runner daemon did not start up')
+```
+
+Here we ensure the loop exits after 3 seconds if the file never shows
+up.
+
 ## Output for Programmers (logging)
 
 Programmers need to know what a program is doing at various stages of
@@ -567,7 +611,7 @@ installed in pip, a pip install might install the library twice.
 
 More info about setup.py:
 * https://www.b-list.org/weblog/2018/apr/25/lets-talk-about-packages
-* https://packaging.python.org/discussions/install-requires-vs-requirements/ 
+* https://packaging.python.org/discussions/install-requires-vs-requirements/
 * https://caremad.io/posts/2013/07/setup-vs-requirement/
 
 ## Multipass vs Backpatching
