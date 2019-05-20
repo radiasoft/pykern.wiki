@@ -129,7 +129,7 @@ the error message.
 
 ## Dispatch, Don't Decorate
 
-https://www.viarob.com/my/page/Dispatch_Do_not_Decorate
+https://www.robnagler.com/my/page/Dispatch_Do_not_Decorate
 
 ## Impedance Matches: Data structures align with algorithms
 
