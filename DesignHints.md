@@ -15,6 +15,32 @@ FIFO.
 **All these hints have exceptions.** However, please limit them
 for the sake of your users.
 
+## Fail Fast
+
+[Fail Fast](https://en.wikipedia.org/wiki/Fail-fast)
+
+[Fail Fast by Jim Fowler](https://www.martinfowler.com/ieeeSoftware/failFast.pdf)
+
+## YAGNI: Keep it simple, stupid
+
+[You Aren't Gonna Need It (YAGNI)](http://wiki.c2.com/?YouArentGonnaNeedIt)
+
+## OAOO: Don't repeat yourself
+
+[Once and Only Once (OAOO)](http://wiki.c2.com/?OnceAndOnlyOnce)
+
+## Explicit Coupling: Bind values programmatically
+
+One way to bind values is through names. Constants are the most
+obvious example of this principle
+
+Encapsulation is the more general concept, where you rely on
+a module to abstract a value via a name, which you do not make
+any assumptions about.
+
+Use introspection to cascade values throughout a program. Do
+not assume a type, for example, use `type` to extract it.
+
 ## Ensure Loops Exit
 
 Loops that depend on a single exit can be problematic. Consider this
@@ -300,31 +326,150 @@ for (d in ['x', 'y']) {
 While this is more lines, each line is different. It reduces the cognitive load
 on the reader, because differences are differentiated.
 
-## Fail Fast
+## Locals, Parameters, and Globals
 
-[Fail Fast](https://en.wikipedia.org/wiki/Fail-fast)
+Naming variables is hard. In the previous section, we used single
+letter variable names, which people would argue is bad, but this
+section argues differently.
 
-[Fail Fast by Jim Fowler](https://www.martinfowler.com/ieeeSoftware/failFast.pdf)
+Global variables shuold be self explanatory, because they are used out
+of constant. If they are a constant (with respect to the module), then
+use upper case. Otherwise, lower. Avoid redundancy. Lots of global
+names usually indicates the module is too large. Try to use Dict's to
+reduce the global name space clutter and make the objects accessible
+programmatically.
 
-## YAGNI: Keep it simple, stupid
+If there's no existing external (non-private) for a global, prefix it
+with an underscore so that people know this is not a public interface.
 
-[You Aren't Gonna Need It (YAGNI)](http://wiki.c2.com/?YouArentGonnaNeedIt)
+Parameters should describe what they are with respect to the function.
 
-## OAOO: Don't repeat yourself
+Locals should be avoided. Holding state in intermediate locals is
+often unnecessary, just pass it on directly. Locals can be single
+letters. If you find yourself getting confused betwen the letters,
+that's a good sign that there are too many locals. Either break up the
+function or don't hold so much state in locals.
 
-[Once and Only Once (OAOO)](http://wiki.c2.com/?OnceAndOnlyOnce)
+Single letter local names reduce the cognitive load in the function.
+The single character indicates that it is a local, not a parameter
+or global, so you can look for it's definition with a narrow range
+of lines. The single character shortens a line with other concepts
+on it that are more important: globals, parameters, and other
+functions.
 
-## Explicit Coupling: Bind values programmatically
+Here's a function that has too many locals with names longer than
+necessay.
 
-One way to bind values is through names. Constants are the most
-obvious example of this principle
+```py
+def api_pythonSource(simulation_type, simulation_id, model=None, report=None):
+    data = simulation_db.read_simulation_json(simulation_type, sid=simulation_id)
+    template = sirepo.template.import_module(data)
+    sim_name = data.models.simulation.name.lower()
+    report_rider = '' if report is None else '-' + report.lower()
+    py_name = sim_name + report_rider
+    py_name = re.sub(r'[\"&\'()+,/:<>?\[\]\\`{}|]', '', py_name)
+    py_name = re.sub(r'\s', '-', py_name)
+    return _as_attachment(
+        flask.make_response(template.python_source_for_model(data, model)),
+        'text/x-python',
+        '{}.py'.format(py_name),
+    )
+```
 
-Encapsulation is the more general concept, where you rely on
-a module to abstract a value via a name, which you do not make
-any assumptions about.
+Here's the function after a simple refactoring:
 
-Use introspection to cascade values throughout a program. Do
-not assume a type, for example, use `type` to extract it.
+```py
+def api_pythonSource(simulation_type, simulation_id, model=None, report=None):
+    d = simulation_db.read_simulation_json(simulation_type, sid=simulation_id)
+    n = d.models.simulation.name.lower()
+    if report:
+        n += '-' + report.lower()
+    return _as_attachment(
+        flask.make_response(
+            sirepo.template.import_module(d)\
+                .python_source_for_model(d, model),
+        ),
+        'text/x-python',
+        '{}.py'.format(
+            re.sub(
+                r'\s',
+                '-',
+                re.sub(r'[\"&\'()+,/:<>?\[\]\\`{}|]', '', n),
+            ),
+        ),
+    )
+```
+
+Note that the function is longer, but the concepts are isolated on a line.
+The regular expressions are the most complex concepts to understand, and
+then are more easily distinguishable in the text.
+
+The creation of the name `n` (formerly `py_name`) still takes three
+lines, but those lines have far fewer characters (79 vs 140). The
+number of symbols is the same so it just makes it easier to recognize.
+
+The next section is cumbersome, but now it is clearer to the reader why:
+there are too many concepts. The conversion of the file name to a safe
+file name (stripping characters) should be moved into its own function.
+There might even be a function available.
+
+## Deny by Default
+
+Many APIs are permissive by default. For example, in Flask or Django,
+you create a view function, and any request can visit it. This is great
+for "hello world," but in all other cases, it's problematic. Here's how
+[you require a user](https://docs.djangoproject.com/en/2.2/topics/auth/default/#the-login-required-decorator)
+in Django:
+
+```py
+from django.contrib.auth.decorators import login_required
+
+@login_required(redirect_field_name='my_redirect_field')
+def my_view(request):
+    ...
+```
+
+What happens if you leave off `@login_required`, anybody can execute
+the view. In Sirepo, the decorator is similar:
+
+```py
+@api_perm.require_user
+def api_runSimulation():
+```
+
+However, without the decorator, the server won't start.  There's
+explicit coupling between APIs (functions named `api_<something>`) and
+permissions (`api_perm` decorator).
+
+Deny by default comes up in all kinds of contexts. Continuing on the
+example in the previous section, we have this formulation for
+eliminating problematic characters in file name attachments:
+
+```py
+'{}.py'.format(
+    re.sub(
+        r'\s',
+        '-',
+        re.sub(r'[\"&\'()+,/:<>?\[\]\\`{}|]', '', n),
+    ),
+)
+```
+
+What is missing? Semicolon, dollar, and a few others. Rather, we
+should use deny by default, that is, something like:
+
+```py
+'{}.py'.format(
+    re.sub(r'[^\w]+', '-', n).strip('-') or 'script'
+)
+```
+
+Anything that's not an alphanumeric gets turned into a dash. Multiple
+sequences of dashes are replaced with one, and trailing/leading dashes
+are removed. As a bonus, if the string is empty, it's replaced with a
+word `script`, just so we don't have a blank file name.
+
+This is solution is shorter and safer in multiple ways.
 
 ## Gelignite Screwdrivers
 
@@ -474,7 +619,6 @@ process ID, and the user's browser. That context can be passed along
 with the error message to give the programmer a complete picture of
 what's going on.
 
-
 ## Stick to Conventions
 
 Programming has been around long enough that we have some pretty
@@ -525,7 +669,7 @@ chase references. Make it easy for them.
 Another type of magic name is an operator overload. There
 was a time when people were afraid that operator overloading
 would corrupt languages like C++. That didn't really
-happen, but it seeems to be pattern Python. SQLAlchemy uses
+happen, but it seeems to be a pattern in Python. SQLAlchemy uses
 `==` to mean "create a join" to be evaluated when the statement
 executes. That's arguably useful syntax, but it could be just as
 easy to say `x.join(y)`. That's polymorphism, too, but it's
@@ -619,5 +763,3 @@ More info about setup.py:
 [Backpatching](https://www.isi.edu/~pedro/Teaching/CSCI565-Spring14/Materials/Backpatching.pdf) can sneak into a design pretty easily, especially emergent designs. It starts out small, which is fine, but sometimes it gets big, and turns into convoluted control flow. At this point, you want to swtich to multipass programming. Fundamentally, backpatching was an optimization technique. In emergent design, it is cause by deferred refactoring.
 
 Example: RSConf was generating a file called `/etc/postfix/local-host-names` by having modules [backpatch the file](https://github.com/radiasoft/rsconf/blob/0dfee3dc2050a3458596462f429afc77919a48aa/rsconf/package_data/postfix/main.sh.jinja#L72). It also was backpatching `/etc/postfix/main.cf` using `postconf`. The [refactoring to multipass](https://github.com/radiasoft/rsconf/commit/a5b272106cd22a987328fa2eef37c647e3a8f41d) greatly simplified the code and [explicitly coupled](#explicit-coupling-bind-values-programmatically) at [build time](https://github.com/radiasoft/rsconf/blob/59c2cf13a1450dd8b66b84e7c3354ec740e3a11d/rsconf/component/bop.py#L46) instead of at run-time. This not only simplified the code it made it more robust.
-
-##
