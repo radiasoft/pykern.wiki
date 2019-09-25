@@ -7,7 +7,7 @@ for info on this.
 
 ### dict.copy is not same as copy.copy
 
-The type of `dict.copy` is always a `dict`. The type of `copy.copy(DictSubClass())` is `DictSubClass`, but `DictSubclass.copy` is `dict`.
+The type of `dict.copy` is always a `dict`. The type of `copy.copy(DictSubClass())` is `DictSubClass`, but `DictSubclass.copy` is `dict`. `PKDict` implements `copy` for this reason.
 
 ### Strings are Iterables
 
