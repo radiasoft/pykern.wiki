@@ -5,6 +5,10 @@ This page uses Python 3. There are some significant differences between Python 2
 See Sebastian Raschka's [Key differences between Python 2.7.x and Python 3.x](http://nbviewer.ipython.org/github/rasbt/python_reference/blob/master/tutorials/key_differences_between_python_2_and_3.ipynb)
 for info on this.
 
+### dict.copy is not same as copy.copy
+
+The type of `dict.copy` is always a `dict`. The type of `copy.copy(DictSubClass())` is `DictSubClass`, but `DictSubclass.copy` is `dict`.
+
 ### Strings are Iterables
 
 The fact that strings are iterables is very convenient. In Perl, you would:
