@@ -157,6 +157,20 @@ the error message.
 
 https://www.robnagler.com/2015/08/24/Dispatch-Do-not-Decorate.html
 
+## Type-Consistent Function Returns
+
+Sometimes a function does two different things and returns two
+different results. For example, `pksetdefault` (briefly) returned
+`self` with multiple argument pairs and return the value of its first
+argument with one pair. This is confusing and error prone. Instead pksetdefault
+[always returns `self`](https://github.com/radiasoft/pykern/commit/ee641544d6e88a7f6c45ee16d845d29bc47871e5),
+and if you need to get at the first value, you can just reference it
+off the `self` return, e.g. [in sirepo.sim_data](sirepo/sim_data/__init__.py):
+
+```py
+return data.pksetdefault(computeJobHash=_op).computeJobHash
+```
+
 ## Impedance Matches: Data structures align with algorithms
 
 When a data structure is misaligned with an algorithm, the code gets longer and more verbose. For example,
