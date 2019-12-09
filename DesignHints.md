@@ -774,9 +774,41 @@ More info about setup.py:
 
 ## Multipass vs Backpatching
 
-[Backpatching](https://www.isi.edu/~pedro/Teaching/CSCI565-Spring14/Materials/Backpatching.pdf) can sneak into a design pretty easily, especially emergent designs. It starts out small, which is fine, but sometimes it gets big, and turns into convoluted control flow. At this point, you want to swtich to multipass programming. Fundamentally, backpatching was an optimization technique. In emergent design, it is cause by deferred refactoring.
+[Backpatching](https://www.isi.edu/~pedro/Teaching/CSCI565-Spring14/Materials/Backpatching.pdf)
+can sneak into a design pretty easily, especially emergent designs. It
+starts out small, which is fine, but sometimes it gets big, and turns
+into convoluted control flow. At this point, you want to swtich to
+multipass programming. Fundamentally, backpatching was an optimization
+technique. In emergent design, it is cause by deferred refactoring.
 
-Example: RSConf was generating a file called `/etc/postfix/local-host-names` by having modules [backpatch the file](https://github.com/radiasoft/rsconf/blob/0dfee3dc2050a3458596462f429afc77919a48aa/rsconf/package_data/postfix/main.sh.jinja#L72). It also was backpatching `/etc/postfix/main.cf` using `postconf`. The [refactoring to multipass](https://github.com/radiasoft/rsconf/commit/a5b272106cd22a987328fa2eef37c647e3a8f41d) greatly simplified the code and [explicitly coupled](#explicit-coupling-bind-values-programmatically) at [build time](https://github.com/radiasoft/rsconf/blob/59c2cf13a1450dd8b66b84e7c3354ec740e3a11d/rsconf/component/bop.py#L46) instead of at run-time. This not only simplified the code it made it more robust.
+Example: RSConf was generating a file called
+`/etc/postfix/local-host-names` by having modules
+[backpatch the file](https://github.com/radiasoft/rsconf/blob/0dfee3dc2050a3458596462f429afc77919a48aa/rsconf/package_data/postfix/main.sh.jinja#L72).
+It also was backpatching `/etc/postfix/main.cf` using `postconf`.
+The
+[refactoring to multipass](https://github.com/radiasoft/rsconf/commit/a5b272106cd22a987328fa2eef37c647e3a8f41d)
+greatly simplified the code and
+[explicitly coupled](#explicit-coupling-bind-values-programmatically)
+at
+[build time](https://github.com/radiasoft/rsconf/blob/59c2cf13a1450dd8b66b84e7c3354ec740e3a11d/rsconf/component/bop.py#L46)
+instead of at run-time. This not only simplified the code it made it
+more robust.
 
 ## Unchecked destroy/cancel
-Destroys and cancels (D/C's) should be idempotent. For example, HTTP [DELETES are idempotent](https://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html#sec9.1.2). Having D/C's be unchecked means that even if what you are trying to D/C is already in the desired state (ex canceled), or totally unknown to the system, the response to the D/C is still the same as a successful D/C. This encourages conciser code with less need for error handling. For example, imagine you have a client and a server. The client sends a request to run a job and the server starts the job and replies that is started. As the server is responding the connection between the two dies and the client never receives the "started" message. If the client then sends a cancel the server should reply back "canceled" regardless of whether the job was actually ever started and canceled. In this scenario the client doesn't care if the job was started or not. It just wants the job to be canceled. Bash "unset" works the same way. Regardless of whether the variable is set or not calling unset always succeeds. 
+
+Destroys and cancels (Destroys) should be idempotent. For example, HTTP
+[DELETES are idempotent](https://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html#sec9.1.2).
+Having Destroys be unchecked means that even if what you are trying to Destroy is
+already in the desired state (e.g. canceled or non-existent), or totally
+unknown to the system, the response to the Destroy is still the same
+as a successful Destroy. This encourages more concise code with less need for error
+handling. For example, imagine you have a client and a server. The
+client sends a request to run a job and the server starts the job and
+replies that is started. As the server is responding the connection
+between the two dies and the client never receives the "started"
+message. If the client then sends a cancel the server should reply
+back "canceled" regardless of whether the job was actually ever
+started and canceled. In this scenario the client doesn't care if the
+job was started or not. It just wants the job to be canceled. Bash
+"unset" works the same way. Regardless of whether the variable is set
+or not calling unset always succeeds.
