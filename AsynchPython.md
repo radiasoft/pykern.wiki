@@ -119,13 +119,62 @@ before having to await, e.g. sending a message.
 
 ## await and return or restart
 
-When an await does occur, there are two cases: the operation is
+When an await does occur, there are two cases: the request can
 complete or maybe other resources were affected while waiting. For
 example, to run a simulation, the simulation has to be number one in
 the queue (no other simulations for that user running), enough cores
-(appropriately-sized Docker container), and an agent running in the
-container to receive the request. If, for example, a simulation waits
-in the queue, gets cores, and then a cancel comes in, it should not
-proceed to sending the message to the agent. It no longer is in the
-right position in the queue even though it has cores and an agent.
+(appropriately-sized Docker container), and an agent called back to
+the supervisor. If a simulation waits in the queue, gets cores, and
+then a cancel comes in, it should not proceed to sending the message
+to the agent. It no longer is in the right position in the queue even
+though it has cores and an agent. Without locks, there's no way of
+knowing if the request can proceed. The coroutine has to recheck all
+prerequisites after an await.
+
+We first tried to add the necessary checks after each "edge" await,
+but this is complicated and error prone. The implementation that
+evolved was to use a restart exception after edge awaits, that is,
+whenever an await to some external event has to happen (message receive,
+resource allocation, etc.), the application throws Awaited, and the
+supervisor (dispatcher) restarts the request from the beginning.
+
+Note that Python guarantees that an awaited function does not suspend
+execution if the callee does. This is why coroutines are better for
+control flow.
+
+## Happy Path is Awaitless
+
+By eliminating awaits (and locks), the normal path through the code
+has no awaits. This makes it easy to reason about the control
+flow.
+
+This also means that any await which might have to suspend, needs to
+have a check before it. This requires careful coding, but the check
+has a very limited scope: check the resource or wait for it. More
+importantly, permission (allocation) checks are composable: you can
+have as many of them as you like.
+
+Since the supervisor has to handle exceptions normally, the code to
+manage restarts is easily implemented. All the code down the stack has
+to handle exceptions (freeing resources) so an Awaited exception is
+not something special, really.
+
+This makes the happy path awaitless and exceptionless, i.e. it's
+"fast". It's only when resources are unavailable and have to be
+awaited that an exception is thrown and the request has to be
+restarted.
+
+## Cancel is Free
+
+Cancel is [a hard problem](https://rsft.us/tch) but so is resource
+management. The awaitless solution to the resource management problem
+solves the cancel problem. Any request that can be restarted can also
+be canceled.
+
+Any simulation can be canceled at any time. We have to handle
+that. We can simply cancel a task that is operating on a request,
+and it will reply canceled when the CancelledError is caught in the
+supervisor.
+
+
 
