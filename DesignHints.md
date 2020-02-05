@@ -346,8 +346,8 @@ Naming variables is hard. In the previous section, we used single
 letter variable names, which people would argue is bad, but this
 section argues differently.
 
-Global variables shuold be self explanatory, because they are used out
-of constant. If they are a constant (with respect to the module), then
+Global variables should be self explanatory, because they are used out
+of context. If they are a constant (with respect to the module), then
 use upper case. Otherwise, lower. Avoid redundancy. Lots of global
 names usually indicates the module is too large. Try to use Dict's to
 reduce the global name space clutter and make the objects accessible
