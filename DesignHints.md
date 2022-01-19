@@ -812,3 +812,9 @@ started and canceled. In this scenario the client doesn't care if the
 job was started or not. It just wants the job to be canceled. Bash
 "unset" works the same way. Regardless of whether the variable is set
 or not calling unset always succeeds.
+
+## Generate code simply
+
+* In code generator templates, avoid expressions in substitute values. This makes the templates harder to read.
+* The template should declare what is to be done, and call imported functions that interpret the declarations.
+* Prototype first manually, and then modularize.
