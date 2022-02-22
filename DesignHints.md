@@ -1,5 +1,3 @@
-## Design Hints
-
 We all have opinions about good design. Here are a couple of good,
 short papers about software design:
 
