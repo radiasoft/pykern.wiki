@@ -452,7 +452,7 @@ def walk_tree(dirname, file_re=None):
 ```
 
 There are too many local variables. Here's the
-[improved implementation](https://github.com/radiasoft/pykern/blob/05a0cf115aa8d814a9d59f169fec041f1ef52b20/pykern/pkio.py#L276),
+[improved implementation](https://github.com/radiasoft/pykern/blob/cb0e5e7c90969db24246e54b4bc3e347f3bd4df5/pykern/pkio.py#L276),
 which is actually longer, but reduces the reader's
 cognitive load:
 
@@ -460,9 +460,9 @@ cognitive load:
 def walk_tree(dirname, file_re=None):
 
     def _walk(dirname):
-        for r, _, files in os.walk(dirname, topdown=True, onerror=None, followlinks=False):
+        for r, _, x in os.walk(dirname, topdown=True, onerror=None, followlinks=False):
             r = py_path(r)
-            for f in files:
+            for f in x:
                 yield r.join(f)
 
     if not file_re:
