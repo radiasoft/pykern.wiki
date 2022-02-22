@@ -1,4 +1,4 @@
-# Design Hints
+## Design Hints
 
 We all have opinions about good design. Here are a couple of good,
 short papers about software design:
@@ -6,7 +6,7 @@ short papers about software design:
 * [Hints on Computer System Design](http://bwlampson.site/33-Hints/WebPage.html) by [Butler Lampson](https://en.wikipedia.org/wiki/Butler_Lampson)
 * [Taste for Makers](http://www.paulgraham.com/taste.html) by [Paul Graham](https://en.wikipedia.org/wiki/Paul_Graham_(computer_programmer))
 
-## Random Hints
+### Random Hints
 
 The rest of this page is a collection of principles, which you might
 find useful.  They'll be organized over time. They are written in
@@ -15,21 +15,21 @@ FIFO.
 **All these hints have exceptions.** However, please limit them
 for the sake of your users.
 
-## Fail Fast
+### Fail Fast
 
 [Fail Fast](https://en.wikipedia.org/wiki/Fail-fast)
 
 [Fail Fast by Jim Fowler](https://www.martinfowler.com/ieeeSoftware/failFast.pdf)
 
-## YAGNI: Keep it simple, stupid
+### YAGNI: Keep it simple, stupid
 
 [You Aren't Gonna Need It (YAGNI)](http://wiki.c2.com/?YouArentGonnaNeedIt)
 
-## OAOO: Don't repeat yourself
+### OAOO: Don't repeat yourself
 
 [Once and Only Once (OAOO)](http://wiki.c2.com/?OnceAndOnlyOnce)
 
-## Explicit Coupling: Bind values programmatically
+### Explicit Coupling: Bind values programmatically
 
 One way to bind values is through names. Constants are the most
 obvious example of this principle
@@ -41,7 +41,7 @@ any assumptions about.
 Use introspection to cascade values throughout a program. Do
 not assume a type, for example, use `type` to extract it.
 
-## Ensure Loops Exit
+### Ensure Loops Exit
 
 Loops that depend on a single exit can be problematic. Consider this
 loop:
@@ -85,7 +85,7 @@ else:
 Here we ensure the loop exits after 3 seconds if the file never shows
 up.
 
-## Output for Programmers (logging)
+### Output for Programmers (logging)
 
 Programmers need to know what a program is doing at various stages of
 deployment. This type of output goes by many names: print, debug,
@@ -135,7 +135,7 @@ you can always find the output message in your code. This is
 crucially important when you are trying to figure out a production
 problem in real-time.
 
-## Output Useful Information
+### Output Useful Information
 
 When an error occurs, give more information than you think the user
 might need. I was running into a problem with JupyterHub, and it
@@ -153,11 +153,11 @@ Dump whatever data you might have. Catch exceptions on external
 operations and log (don't print!) the object and operation along with
 the error message.
 
-## Dispatch, Don't Decorate
+### Dispatch, Don't Decorate
 
 https://www.robnagler.com/2015/08/24/Dispatch-Do-not-Decorate.html
 
-## Type-Consistent Function Returns
+### Type-Consistent Function Returns
 
 Sometimes a function does two different things and returns two
 different results. For example, `pksetdefault` (briefly) returned
@@ -171,7 +171,7 @@ off the `self` return, e.g. [in sirepo.sim_data](sirepo/sim_data/__init__.py):
 return data.pksetdefault(computeJobHash=_op).computeJobHash
 ```
 
-## Impedance Matches: Data structures align with algorithms
+### Impedance Matches: Data structures align with algorithms
 
 When a data structure is misaligned with an algorithm, the code gets longer and more verbose. For example,
 
@@ -222,7 +222,7 @@ Bonus change: Replacing `file_name` to `f` allows the lambda to be on one
 line, which makes it clearer. lambdas should be short. Ideally, `_pkg_relative_path_static`
 would be shorter, and can be, but thats another topic.
 
-## Functions match uses
+### Functions match uses
 
 `_pkg_relative_path_static` in the previous section is actually used in this only one place.
 The use of the `lambda` means there's a problem with the definition of the private function.
@@ -258,7 +258,7 @@ return list(
 )
 ```
 
-## Learn Libraries: There's an API for that
+### Learn Libraries: There's an API for that
 
 Often there's an API for some code you are writing.
 It's good to use other APIs. Then again, there's the anti-pattern:
@@ -296,7 +296,7 @@ This is another case of a function use mismatch. `static_file_path` was only use
 so really, that function could be eliminated. Also, `pkresource.filename('')` could be a
 constant.
 
-## Differentiate Differences
+### Differentiate Differences
 
 We often have to balance between doing the simplest thing (YAGNI) and
 not repeating yourself (OAOO). One reason for not OAOO is that you
@@ -340,7 +340,7 @@ for (d in ['x', 'y']) {
 While this is more lines, each line is different. It reduces the cognitive load
 on the reader, because differences are differentiated.
 
-## Locals, Parameters, and Globals
+### Locals, Parameters, and Globals
 
 Naming variables is hard. In the previous section, we used single
 letter variable names, which people would argue is bad, but this
@@ -427,7 +427,78 @@ there are too many concepts. The conversion of the file name to a safe
 file name (stripping characters) should be moved into its own function.
 There might even be a function available.
 
-## Deny by Default
+### Three Local Variables
+
+Often people say keep functions "short", e.g. 15 lines, which is a
+pretty good rule. A better rule (perhaps) is to limit to three local
+variables. Once you hit four local variables, it's time to factor out
+a (nested) function.
+
+Consider the
+[original implementation of pykern.pkio.walk_tree](https://github.com/radiasoft/pykern/blob/753082c2a08a5776b30ddab5b28533cdb85b7f3c/pykern/pkio.py#L276):
+
+```py
+def walk_tree(dirname, file_re=None):
+    fr = file_re
+    if fr and not hasattr(fr, 'search'):
+        fr = re.compile(fr)
+    dirname = py_path(dirname).realpath()
+    dn = str(dirname)
+    res = []
+    for r, d, files in os.walk(dn, topdown=True, onerror=None, followlinks=False):
+        for f in files:
+            p = py_path(r).join(f)
+            if fr and not fr.search(dirname.bestrelpath(p)):
+                continue
+            res.append(p)
+    return sorted(res)
+```
+
+There are too many local variables. Here's the
+[improved implementation](https://github.com/radiasoft/pykern/blob/aa944abb2e3aa5adecbbe0d1e7b124ff2dc9df01/pykern/pkio.py#L276),
+which is actually longer, but reduces the reader's
+cognitive load:
+
+```py
+def walk_tree(dirname, file_re=None):
+
+    def _walk(dirname):
+        for r, _, files in os.walk(dirname, topdown=True, onerror=None, followlinks=False):
+            r = py_path(r)
+            for f in files:
+                yield r.join(f)
+
+    if not file_re:
+        res = _walk(dirname)
+    else:
+        if not hasattr(file_re, 'search'):
+            file_re = re.compile(file_re)
+        d = py_path(dirname)
+        res = []
+        for p in _walk(dirname):
+            if file_re.search(d.bestrelpath(p)):
+                res.append(p)
+    return sorted(res)
+```
+
+Several improvements happened as a result of this refactoring:
+
+- The tree walk and the filtering/result were separated cleanly
+  so one can understand the two major concepts of walking and
+  filtering.
+- The iterator simplifies the code, because it separates the local
+  variables `r`, `files`, and `f`, which are only required for
+  creating `p`, the output from `_walk`.
+- The `py_path(r)` was hoisted to eliminate an unnecessary loop
+  invariant call without sacrificing clarity. `_walk` is focused on
+  creating the paths to be returned.
+- The `not file_re` case was greatly simplified (one line), because
+  and speeded up, because a loop invariant was hoisted and the
+  unnecessary list creation was removed.
+
+Even though it is longer, it's easier to read.
+
+### Deny by Default
 
 Many APIs are permissive by default. For example, in Flask or Django,
 you create a view function, and any request can visit it. This is great
@@ -485,7 +556,7 @@ word `script`, just so we don't have a blank file name.
 
 This is solution is shorter and safer in multiple ways.
 
-## Gelignite Screwdrivers
+### Gelignite Screwdrivers
 
 Brian Reid helped deal with the
 [Stanford Breakins in 1986](http://catless.ncl.ac.uk/Risks/3/56#subj1.1).
@@ -518,7 +589,7 @@ not only is it is poorly designed, it tricks the programmer into thinking it
 does something it doesn't. All the blog entries in the world (including this
 one) won't prevent programmers from misusing it.
 
-## POSIT: Assume the existence of
+### POSIT: Assume the existence of
 
 I propose in this section a new term for comments called `POSIT`, which documents
 the implied connections or assumptions in the subsequent piece of code. It's
@@ -590,7 +661,7 @@ forever. A "404" is a really important part of the web, because
 it's [fail fast](https://en.wikipedia.org/wiki/Fail-fast), which
 is a very important principle in software.
 
-## Don't Exit or Print
+### Don't Exit or Print
 
 The introduction of web APIs has eliminated the problem of random error messages
 and system exits from APIs. The implementer of a web API cannot print error messages
@@ -633,7 +704,7 @@ process ID, and the user's browser. That context can be passed along
 with the error message to give the programmer a complete picture of
 what's going on.
 
-## Stick to Conventions
+### Stick to Conventions
 
 Programming has been around long enough that we have some pretty
 good conventions to follow. Any organization should agree to a
@@ -658,7 +729,7 @@ of course.
 There are always exceptions, but less is really more in this
 case.
 
-## Avoid Magic Names
+### Avoid Magic Names
 
 The [sh](https://amoffat.github.io/sh/) module dynamically imports
 names like this:
@@ -715,7 +786,7 @@ all the existing uses of the `/` operator may need to be fixed.
 find all uses of `/`? If the name of the method was `join_paths`,
 it would be a lot easier to find all uses.
 
-## Temporary Directories
+### Temporary Directories
 
 [pkunit.work_dir](https://github.com/radiasoft/pykern/blob/9bd67d13dd8b0e2d9d2f087627327b1a5b54e022/pykern/pkunit.py#L226)
 creates a directory relative to the test that executes the
@@ -731,7 +802,7 @@ an obvious way. That's not how
 works. This tool makes it hard to debug code which generates other
 code, which is already hard enough to debug.
 
-## Qualify Imports
+### Qualify Imports
 
 The purpose of `from` is bring names into another module without
 further qualification. Any serious Python programmer never
@@ -751,7 +822,7 @@ The writer is increasing readability at the moment of writing,
 not for the reader who shows up two years later to figure
 out a bug.
 
-## Versions in requirements.txt
+### Versions in requirements.txt
 
 When you specify a package, avoid specifying a version. With Docker,
 we will get the latest version of the package unless otherwise
@@ -772,7 +843,7 @@ More info about setup.py:
 * https://packaging.python.org/discussions/install-requires-vs-requirements/
 * https://caremad.io/posts/2013/07/setup-vs-requirement/
 
-## Multipass vs Backpatching
+### Multipass vs Backpatching
 
 [Backpatching](https://www.isi.edu/~pedro/Teaching/CSCI565-Spring14/Materials/Backpatching.pdf)
 can sneak into a design pretty easily, especially emergent designs. It
@@ -794,7 +865,7 @@ at
 instead of at run-time. This not only simplified the code it made it
 more robust.
 
-## Unchecked destroy/cancel
+### Unchecked destroy/cancel
 
 Destroys and cancels (Destroys) should be idempotent. For example, HTTP
 [DELETES are idempotent](https://www.w3.org/Protocols/rfc2616/rfc2616-sec9.html#sec9.1.2).
@@ -813,7 +884,7 @@ job was started or not. It just wants the job to be canceled. Bash
 "unset" works the same way. Regardless of whether the variable is set
 or not calling unset always succeeds.
 
-## Generate code simply
+### Generate code simply
 
 * In code generator templates, avoid expressions in substitute values. This makes the templates harder to read.
 * The template should declare what is to be done, and call imported functions that interpret the declarations.
