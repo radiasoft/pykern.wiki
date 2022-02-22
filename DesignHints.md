@@ -452,7 +452,7 @@ def walk_tree(dirname, file_re=None):
 ```
 
 There are too many local variables. Here's the
-[improved implementation](https://github.com/radiasoft/pykern/blob/aa944abb2e3aa5adecbbe0d1e7b124ff2dc9df01/pykern/pkio.py#L276),
+[improved implementation](https://github.com/radiasoft/pykern/blob/05a0cf115aa8d814a9d59f169fec041f1ef52b20/pykern/pkio.py#L276),
 which is actually longer, but reduces the reader's
 cognitive load:
 
