@@ -7,8 +7,7 @@ short papers about software design:
 ### Random Hints
 
 The rest of this page is a collection of principles, which you might
-find useful.  They'll be organized over time. They are written in
-FIFO.
+find useful. There's some organization, but most hints stand alone.
 
 **All these hints have exceptions.** However, please limit them
 for the sake of your users.
