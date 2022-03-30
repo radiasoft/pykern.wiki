@@ -5,14 +5,14 @@ document is to help folks who don't know Perl learn enough
 of it to read our code that uses Perl and hopefully write some of
 their own.
 
-## `$_`
+### `$_`
 [Documentation](https://squareperl.com/en/perl-default-variable)<br/>
 `$_` is the default variable. There are commands that use the default variable when no args are supplied (ex print)
 
-## `perl -pi -e`
+### `perl -pi -e`
 [Documentation](https://www.perl.com/pub/2004/08/09/commandline.html)<br/>
-- `-e` execute the following command
-- `-p` means for every line of the file print the contents of $_
+- `-e` execute the following command as the program
+- `-p` run the program over every line of the file stored in `$_` and print the `$_`
 - `-i` "inplace" means write the output of the command to the input file
 
 ```bash
@@ -20,32 +20,33 @@ their own.
 perl -p -e '$_ = "$.: $_"' file.txt
 ```
 
-## `.=`
+### `.=`
 [Documentation](https://stackoverflow.com/a/14444320/5518313)<br/>
 `.` is string concatentation
 ```bash
-# concat bar with foo and print
-perl -e '$_ = "foo"; $_ .= "bar"; print'
+# concatenate foo and bar
+perl -e 'print("foo" . "bar")'
+perl -e '$_ = "foo"; $_ .= "bar"; print($_)'
 ```
 
-## `q`
+### `q`
 [Documentation](https://www.perl.com/article/7/2013/3/30/Quoting-strings-in-Perl---even-ones-containing-apostrophes-and-quote-or-speech-marks/)<br/>
-`q` is the quote operator. It allows you to quote a string that
-contains quotes.
+`q` is the single quote operator, that is, `q{hello}` and `'hello'` are semantically equivalent. In embedding Perl inside Bash, you often run into quoting hell so the single quote operator works nicely for this when there are embedded quotes inside data values inside the Perl program that is embedded in Bash. Single quotes are semantically different than double quotes in Perl. Single quoted strings are not interpolated. Double quoted strings are.
+
 ```perl
-# Preserves quotes
+# Preserves the value without worrying about embedded quotes in the value
 perl -e 'print q{"hello world"}'
 # Quotes are lost
 perl -e 'print "hello world"'
 ```
 
-## Text substitution
+### Text substitution
 ```bash
 # Replace foo with bar in file.txt
 perl -pi -e 's/foo/bar/' file.txt
 ```
 
-## Understanding
+### Understanding
 [`codes_cmake_fix_lib_dir`](https://github.com/radiasoft/download/blob/eeb46bff27b549d7d9be16c7912b83b227635a07/installers/rpm-code/codes.sh#L25)<br/>
 
 ```bash
@@ -58,7 +59,7 @@ GNUInstallDirs_get_absolute_install_dir(CMAKE_INSTALL_FULL_LIBDIR CMAKE_INSTALL_
 }
 ```
 
-In Python this is:
+### Python version
 
 ```py
 import sys
