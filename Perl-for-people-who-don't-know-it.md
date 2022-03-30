@@ -16,7 +16,7 @@ their own.
 - `-i` "inplace" means write the output of the command to the input
   file)
 
-  ```bash
+```bash
 # prints the line number and line for each line in file.txt
 perl -p -e '$_ = "$.: $_"' file.txt
 ```
