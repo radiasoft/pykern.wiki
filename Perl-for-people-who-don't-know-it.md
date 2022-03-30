@@ -13,8 +13,7 @@ their own.
 [Documentation](https://www.perl.com/pub/2004/08/09/commandline.html)<br/>
 - `-e` execute the following command
 - `-p` means for every line of the file print the contents of $_
-- `-i` "inplace" means write the output of the command to the input
-  file)
+- `-i` "inplace" means write the output of the command to the input file
 
 ```bash
 # prints the line number and line for each line in file.txt
