@@ -61,7 +61,10 @@ GNUInstallDirs_get_absolute_install_dir(CMAKE_INSTALL_FULL_LIBDIR CMAKE_INSTALL_
 
 In english this:
 - Finds `include\(GNUInstallDirs` (which sets that to $_)
-- Replaces it  with the quoted string `{
+- Replaces it  with the quoted string
+```{
 set(CMAKE_INSTALL_LIBDIR "lib" CACHE PATH "Library installation directory." FORCE)
 GNUInstallDirs_get_absolute_install_dir(CMAKE_INSTALL_FULL_LIBDIR CMAKE_INSTALL_LIBDIR)
-}` appended to `$_`
+}
+```
+appended to `$_`
