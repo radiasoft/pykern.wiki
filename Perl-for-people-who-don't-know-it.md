@@ -58,12 +58,22 @@ GNUInstallDirs_get_absolute_install_dir(CMAKE_INSTALL_FULL_LIBDIR CMAKE_INSTALL_
 }
 ```
 
-In english this:
-- Finds `include\(GNUInstallDirs` (which sets that to $_)
-- Replaces it  with the quoted string
-```{
+In Python this is:
+
+```py
+import sys
+
+for p in sys.argv[1:]:
+    d = ''
+    with open(p) as f:
+        for l in p.readlines():
+            if 'include(GNUInstallDirs' in l:
+                l += '''
 set(CMAKE_INSTALL_LIBDIR "lib" CACHE PATH "Library installation directory." FORCE)
 GNUInstallDirs_get_absolute_install_dir(CMAKE_INSTALL_FULL_LIBDIR CMAKE_INSTALL_LIBDIR)
-}
+'''
+            d += l
+    with open(p, 'w') as f:
+        f.write(d)
 ```
-appended to `$_`
+
