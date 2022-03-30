@@ -6,11 +6,11 @@ of it to read our code that uses Perl and hopefully write some of
 their own.
 
 ## `$_`
-[documentation](https://squareperl.com/en/perl-default-variable)<br/>
+[Documentation](https://squareperl.com/en/perl-default-variable)<br/>
 `$_` is the default variable. There are commands that use the default variable when no args are supplied (ex print)
 
 ## `perl -pi -e`
-[documentation](https://www.perl.com/pub/2004/08/09/commandline.html)\n
+[Documentation](https://www.perl.com/pub/2004/08/09/commandline.html)<br/>
 - `-e` execute the following command
 - `-p` means for every line of the file print the contents of $_
 - `-i` "inplace" means write the output of the command to the input
@@ -22,7 +22,7 @@ perl -p -e '$_ = "$.: $_"' file.txt
 ```
 
 ## `.=`
-[documentation](https://stackoverflow.com/a/14444320/5518313)<br/>
+[Documentation](https://stackoverflow.com/a/14444320/5518313)<br/>
 `.` is string concatentation
 ```bash
 # concat bar with foo and print
@@ -30,7 +30,7 @@ perl -e '$_ = "foo"; $_ .= "bar"; print'
 ```
 
 ## `q`
-[documentation](https://www.perl.com/article/7/2013/3/30/Quoting-strings-in-Perl---even-ones-containing-apostrophes-and-quote-or-speech-marks/)<br/>
+[Documentation](https://www.perl.com/article/7/2013/3/30/Quoting-strings-in-Perl---even-ones-containing-apostrophes-and-quote-or-speech-marks/)<br/>
 `q` is the quote operator. It allows you to quote a string that
 contains quotes.
 ```perl
