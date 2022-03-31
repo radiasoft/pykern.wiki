@@ -916,3 +916,68 @@ When a test fails, the output should be informative about the cause of
 failure. Using the same example from the section above, changing from 
 `pkeq` to `pkok` allows the use of an error message (`'no models r={}'`), 
 which is more informative than a `KeyError` which may be thrown by the `pkeq`.
+
+
+### Guard Clauses
+Deeply nested code can be hard to read. This is especially true in Python where
+nested code is only separated by indentation. One way to reduce nesting is to use
+[guard clauses](https://testing.googleblog.com/2017/06/code-health-reduce-nesting-reduce.html).
+
+### Invert the `if` condition
+A close cousin of guard clauses (and usually used in conjunction with them)
+is inverting the if condition. 
+```python
+if my_sentinel:
+  do_foo()
+  do_bar()
+  return x
+return y
+
+#Inverting the if condition to reduce nesting
+if not my_sentinel:
+  return y
+do_foo()
+do_bar()
+return x
+```
+
+### Explicit concatenation
+Python will concatenate strings for you implicitly
+```python
+print(
+  'hello'
+  ' world'
+)
+```
+This has a tendency to lead to bugs. For example, someone working on that
+code may add a comma after `'hello'` thinking they are different args to the print
+function. That leads to the string `hello  world`. Notice they difference?
+After adding the comma there are now two spaces between hello and world. Subtle
+behavior like that leads to subtle bugs which are never fun to debug.
+```python
+print(
+  'hello'
+  + ' world'
+)
+```
+
+### Use the Program Stack
+If you find yourself implementing something using an explicit stack ask yourself, 
+"how can I do this with the program stack?". For example, [this code](https://github.com/radiasoft/sirepo/pull/3352/commits/908b9e9562ffd797c161c5c05144423c3a8fc907#diff-c03df984ef39e8e2026968d3209e0fcab3cdf055c04d8e672653d6ff81fadd22L125)
+used an explicit stack that the program had to manage. It was refactored to just [use
+the program stack](https://github.com/radiasoft/sirepo/pull/3352/commits/908b9e9562ffd797c161c5c05144423c3a8fc907#diff-c03df984ef39e8e2026968d3209e0fcab3cdf055c04d8e672653d6ff81fadd22R71).
+Each time we pass through that code `p` is put on the program stack and the
+programmer doesn't have to manually manage it.
+
+### Do What I Mean (DWIM)
+[DWIM](https://en.wikipedia.org/wiki/DWIM) is a programming construct where the program
+tries to do the right thing based on the context/args it is called with. For example,
+in Emacs `M-;` is a hotkey for the `(comment-dwim)` function. This function tries to
+figure out what it should do based on context. So, if the line of code is already commented-out
+then it will uncomment it and vice-versa.
+
+DWIM is hard to get right. It is best used sparingly. If you can't cover all cases then
+make the user/caller be explicit.
+
+In Sirepo we DWIM in cases like handling a [string vs dict](https://github.com/radiasoft/sirepo/blob/master/sirepo/sim_data/__init__.py#L184)
+input. If it is a string we use it. Otherwise, we get the string out of a known place in the dict.
