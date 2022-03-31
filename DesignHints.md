@@ -886,3 +886,22 @@ or not calling unset always succeeds.
 * In code generator templates, avoid expressions in substitute values. This makes the templates harder to read.
 * The template should declare what is to be done, and call imported functions that interpret the declarations.
 * Prototype first manually, and then modularize.
+
+### Test What Might Break
+
+One principle to keep in mind while testing is to test what might break. There are [many ways to interpret this](https://wiki.c2.com/?TestEverythingThatCouldPossiblyBreak), but one of the main takeaways is to avoid testing too much, and instead prioritize testing what is most likely to actually break. Take the following example from this [PR comment](https://github.com/radiasoft/sirepo/pull/4211#discussion_r834910862):
+
+```python
+pkunit.pkeq(r.models.simulation.name, 'Scooby Doo')
+```
+
+Instead of testing whether `r.models.simulation.name` is equal to a string that we’ve hard-coded somewhere, it would be more helpful to know if we’ve gotten models back at all. The following change makes the test more robust.
+
+```python
+pkunit.pkok(r.get('models'), 'no models r={}', r)
+```
+
+
+### Quality Test Failures Output
+
+When a test fails, the output should be informative about the cause of failure. Using the same example from the section above, changing from `pkeq` to `pkok` allows the use of an error message (`'no models r={}'`), which is more informative than a `KeyError` which may be thrown by the `pkeq`.
