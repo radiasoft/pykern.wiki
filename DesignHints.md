@@ -357,7 +357,7 @@ Parameters should describe what they are with respect to the function.
 
 Locals should be avoided. Holding state in intermediate locals is
 often unnecessary, just pass it on directly. Locals can be single
-letters. If you find yourself getting confused betwen the letters,
+letters. If you find yourself getting confused between the letters,
 that's a good sign that there are too many locals. Either break up the
 function or don't hold so much state in locals.
 
@@ -369,7 +369,7 @@ on it that are more important: globals, parameters, and other
 functions.
 
 Here's a function that has too many locals with names longer than
-necessay.
+necessary.
 
 ```py
 def api_pythonSource(simulation_type, simulation_id, model=None, report=None):
@@ -592,7 +592,7 @@ I propose in this section a new term for comments called `POSIT`, which document
 the implied connections or assumptions in the subsequent piece of code. It's
 different than an assertion, which can be tested (asserted). When you posit
 a state in a piece of software, you are documenting a connection with another
-piece of code that cannot coupled expliclity through a bound reference. The
+piece of code that cannot coupled explicitly through a bound reference. The
 reason might be explained in the posited comment, but it is not necessary.
 The purpose is merely to document the implicit connection between two or more
 pieces of code so that the reader can find all places related to the `POSIT`.
@@ -742,7 +742,7 @@ the user "boilerplate".
 The purpose of `sh` is to run shell commands. `/bin/sh` does this,
 too. If you find yourself writing a lot of shell commands in a row,
 the best thing to do is use `/bin/sh` or alternatively use
-`itertools` or a loop to reduce the repetion.
+`itertools` or a loop to reduce the repetition.
 
 Magic names should be used very rarely, because they make reading
 code very difficult. You have to assume that people will want to
@@ -751,7 +751,7 @@ chase references. Make it easy for them.
 Another type of magic name is an operator overload. There
 was a time when people were afraid that operator overloading
 would corrupt languages like C++. That didn't really
-happen, but it seeems to be a pattern in Python. SQLAlchemy uses
+happen, but it seems to be a pattern in Python. SQLAlchemy uses
 `==` to mean "create a join" to be evaluated when the statement
 executes. That's arguably useful syntax, but it could be just as
 easy to say `x.join(y)`. That's polymorphism, too, but it's
@@ -842,10 +842,10 @@ More info about setup.py:
 
 ### Multipass vs Backpatching
 
-[Backpatching](https://www.isi.edu/~pedro/Teaching/CSCI565-Spring14/Materials/Backpatching.pdf)
+[Backpatching](http://web.archive.org/web/20170829163339/https://www.isi.edu/~pedro/Teaching/CSCI565-Spring14/Materials/Backpatching.pdf)
 can sneak into a design pretty easily, especially emergent designs. It
 starts out small, which is fine, but sometimes it gets big, and turns
-into convoluted control flow. At this point, you want to swtich to
+into convoluted control flow. At this point, you want to switch to
 multipass programming. Fundamentally, backpatching was an optimization
 technique. In emergent design, it is cause by deferred refactoring.
 
@@ -872,9 +872,9 @@ unknown to the system, the response to the Destroy is still the same
 as a successful Destroy. This encourages more concise code with less need for error
 handling. For example, imagine you have a client and a server. The
 client sends a request to run a job and the server starts the job and
-replies that is started. As the server is responding the connection
+replies that is started. As the server is responding, the connection
 between the two dies and the client never receives the "started"
-message. If the client then sends a cancel the server should reply
+message. If the client then sends a cancel, the server should reply
 back "canceled" regardless of whether the job was actually ever
 started and canceled. In this scenario the client doesn't care if the
 job was started or not. It just wants the job to be canceled. Bash
@@ -889,13 +889,21 @@ or not calling unset always succeeds.
 
 ### Test What Might Break
 
-One principle to keep in mind while testing is to test what might break. There are [many ways to interpret this](https://wiki.c2.com/?TestEverythingThatCouldPossiblyBreak), but one of the main takeaways is to avoid testing too much, and instead prioritize testing what is most likely to actually break. Take the following example from this [PR comment](https://github.com/radiasoft/sirepo/pull/4211#discussion_r834910862):
+One principle to keep in mind while testing is to test what might break. There are 
+[many ways to interpret this](https://wiki.c2.com/?TestEverythingThatCouldPossiblyBreak), 
+but one of the main takeaways is to avoid testing too much, 
+and instead prioritize testing what is most likely to actually break. 
+Take the following example from this 
+[PR comment](https://github.com/radiasoft/sirepo/pull/4211#discussion_r834910862):
 
 ```python
 pkunit.pkeq(r.models.simulation.name, 'Scooby Doo')
 ```
 
-Instead of testing whether `r.models.simulation.name` is equal to a string that we’ve hard-coded somewhere, it would be more helpful to know if we’ve gotten models back at all. The following change makes the test more robust.
+Instead of testing whether `r.models.simulation.name` is equal to 
+a string that we’ve hard-coded somewhere, it would be more helpful 
+to know if we’ve gotten models back at all. The following change 
+makes the test more robust.
 
 ```python
 pkunit.pkok(r.get('models'), 'no models r={}', r)
@@ -904,4 +912,7 @@ pkunit.pkok(r.get('models'), 'no models r={}', r)
 
 ### Quality Test Failures Output
 
-When a test fails, the output should be informative about the cause of failure. Using the same example from the section above, changing from `pkeq` to `pkok` allows the use of an error message (`'no models r={}'`), which is more informative than a `KeyError` which may be thrown by the `pkeq`.
+When a test fails, the output should be informative about the cause of 
+failure. Using the same example from the section above, changing from 
+`pkeq` to `pkok` allows the use of an error message (`'no models r={}'`), 
+which is more informative than a `KeyError` which may be thrown by the `pkeq`.
