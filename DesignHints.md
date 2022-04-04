@@ -52,7 +52,7 @@ If `i` is negative when it enters the loop, it will not behave like
 you expect. Rather, do this:
 
 ```py
-while i <= 0:
+while i >= 0:
     i -= 1
 ```
 
