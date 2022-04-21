@@ -4,6 +4,13 @@ short papers about software design:
 * [Hints on Computer System Design](http://bwlampson.site/33-Hints/WebPage.html) by [Butler Lampson](https://en.wikipedia.org/wiki/Butler_Lampson)
 * [Taste for Makers](http://www.paulgraham.com/taste.html) by [Paul Graham](https://en.wikipedia.org/wiki/Paul_Graham_(computer_programmer))
 
+### TODO
+
+* Security Permeates Systems
+* Do not qualify imports in functions; Defer imports to avoid
+  circularities in functions
+* Comments mean write a function
+
 ### Random Hints
 
 The rest of this page is a collection of principles, which you might
@@ -889,20 +896,20 @@ or not calling unset always succeeds.
 
 ### Test What Might Break
 
-One principle to keep in mind while testing is to test what might break. There are 
-[many ways to interpret this](https://wiki.c2.com/?TestEverythingThatCouldPossiblyBreak), 
-but one of the main takeaways is to avoid testing too much, 
-and instead prioritize testing what is most likely to actually break. 
-Take the following example from this 
+One principle to keep in mind while testing is to test what might break. There are
+[many ways to interpret this](https://wiki.c2.com/?TestEverythingThatCouldPossiblyBreak),
+but one of the main takeaways is to avoid testing too much,
+and instead prioritize testing what is most likely to actually break.
+Take the following example from this
 [PR comment](https://github.com/radiasoft/sirepo/pull/4211#discussion_r834910862):
 
 ```python
 pkunit.pkeq(r.models.simulation.name, 'Scooby Doo')
 ```
 
-Instead of testing whether `r.models.simulation.name` is equal to 
-a string that we’ve hard-coded somewhere, it would be more helpful 
-to know if we’ve gotten models back at all. The following change 
+Instead of testing whether `r.models.simulation.name` is equal to
+a string that we’ve hard-coded somewhere, it would be more helpful
+to know if we’ve gotten models back at all. The following change
 makes the test more robust.
 
 ```python
@@ -912,9 +919,9 @@ pkunit.pkok(r.get('models'), 'no models r={}', r)
 
 ### Quality Test Failures Output
 
-When a test fails, the output should be informative about the cause of 
-failure. Using the same example from the section above, changing from 
-`pkeq` to `pkok` allows the use of an error message (`'no models r={}'`), 
+When a test fails, the output should be informative about the cause of
+failure. Using the same example from the section above, changing from
+`pkeq` to `pkok` allows the use of an error message (`'no models r={}'`),
 which is more informative than a `KeyError` which may be thrown by the `pkeq`.
 
 
@@ -925,7 +932,7 @@ nested code is only separated by indentation. One way to reduce nesting is to us
 
 ### Invert the `if` condition
 A close cousin of guard clauses (and usually used in conjunction with them)
-is inverting the if condition. 
+is inverting the if condition.
 ```python
 if my_sentinel:
   do_foo()
@@ -962,7 +969,7 @@ print(
 ```
 
 ### Use the Program Stack
-If you find yourself implementing something using an explicit stack ask yourself, 
+If you find yourself implementing something using an explicit stack ask yourself,
 "how can I do this with the program stack?". For example, [this code](https://github.com/radiasoft/sirepo/pull/3352/commits/908b9e9562ffd797c161c5c05144423c3a8fc907#diff-c03df984ef39e8e2026968d3209e0fcab3cdf055c04d8e672653d6ff81fadd22L125)
 used an explicit stack that the program had to manage. It was refactored to just [use
 the program stack](https://github.com/radiasoft/sirepo/pull/3352/commits/908b9e9562ffd797c161c5c05144423c3a8fc907#diff-c03df984ef39e8e2026968d3209e0fcab3cdf055c04d8e672653d6ff81fadd22R71).
