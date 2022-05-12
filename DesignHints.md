@@ -10,6 +10,9 @@ short papers about software design:
 * Do not qualify imports in functions; Defer imports to avoid
   circularities in functions
 * Comments mean write a function
+* Use command line with pipe for complex APIs, e.g. docker and sftp,
+  instead of non-language native API. The cli generated can be tested
+  manually and debugged. Easier to figure out the "physics" of the API.
 
 ### Random Hints
 
