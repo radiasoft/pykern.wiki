@@ -45,20 +45,32 @@ much of the boilerplate in testing. This allows you to write
 simple tests. For example, let's use the
 [pkexample.EMA](https://github.com/radiasoft/pykern/blob/master/pykern/pkexample.py)
 module, which computes an exponential moving average.
-Here's a simple test case:
+Here's a few examples of simple test cases from pykern/tests/pkexample_test.py:
 
 ```python
-def test_ema():
-    e = pkexample.EMA(4)
-    assert 5.0 == e.compute(5.0), \
+def test_ema_compute():
+    from pykern import pkexample
+    ema = pkexample.EMA(4)
+    ema.compute(20.)
+    assert 16. == ema.compute(10.), \
+        'Adding a value to the series changes the average'
+
+
+def test_ema_init():
+    from pykern import pkexample
+    assert 5.0 == pkexample.EMA(1).compute(5.), \
         'First values sets initial average'
+
+
+def test_ema_init_deviance():
+    from pykern import pkexample
+    with pytest.raises(AssertionError) as e:
+        pkexample.EMA(0)
+    assert 'must be greater' in str(e.value)
 ```
 
-You initialize the EMA with a length of 4 and set its initial value
+The first case initializes the EMA with a length of 4 and set its initial value
 with a call to `compute`.
-
-With `pytest` you can use ordinary assert, and it will put
-the
 
 You run the test with:
 
@@ -66,7 +78,13 @@ You run the test with:
 pykern test tests/pkexample_test.py
 ```
 
-You could also run this particular test with `py.test tests/pkexample_test.py`.
+If you want to run a specific test case then you can use `pykern test <path to python test file> case=<pattern to match the case name>`
+For example if I just wanted to run `test_ema_compute` I could run 
+```bash
+pykern test tests/pkexample_test.py case=com
+```
+
+You could also run these test cases with `py.test tests/pkexample_test.py`.
 You'll want to get used to using `pykern test`, because it sets up
 the configuration environment properly, which you'll need for more
 complex tests. Note also that if you are using Bivio's emacs macros,
@@ -75,20 +93,20 @@ you can run the test with `\C-c \C-m`.)
 The output looks like:
 
 ```text
-py.test pkmath_test.py
-================================= test session starts =================================
-platform linux2 -- Python 2.7.10, pytest-2.9.0, py-1.4.31, pluggy-0.3.1
-rootdir: /home/vagrant/src/radiasoft/pykern, inifile:
-plugins: xdist-1.13.1
-collected 1 items
+ py.test tests/pkexample_test.py
+=========================== test session starts ===========================
+platform linux -- Python 3.7.2, pytest-6.2.4, py-1.10.0, pluggy-0.13.1
+rootdir: /home/vagrant/src/radiasoft/pykern
+plugins: anyio-3.5.0
+collected 3 items                                                                                                                                                                                                                                                                                                                                                                                                                                        
 
-pkmath_test.py .
+tests/pkexample_test.py ...                                                                                                                                                                                                                                                                                                                                                                                                                        [100%]
+=========================== 3 passed in 0.22s =============================
 
-============================== 1 passed in 0.00 seconds ===============================
 ```
 
-The dot (`.`) after pkmath_test.py tells you it ran one test case, which
-equates to one function call (`test_ema` in this case).
+The dots (`.`) after tests/pkexample_test.py tells you it ran 3 test cases, each of
+which equates to one function call (`test_ema`,  in this case).
 
 ### Assert Constraints
 
@@ -97,7 +115,7 @@ constrains length to be greater than 0 so let's test that:
 
 ```python
     with pytest.raises(AssertionError):
-        pkmath.EMA(0)
+        pkexample.EMA(0)
 ```
 
 This is good enough. You don't need to test a bunch of different
