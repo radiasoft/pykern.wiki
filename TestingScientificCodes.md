@@ -49,7 +49,7 @@ Here's a simple test case:
 
 ```python
 def test_ema():
-    e = pkmath.EMA(4)
+    e = pkexample.EMA(4)
     assert 5.0 == e.compute(5.0), \
         'First values sets initial average'
 ```
@@ -63,7 +63,7 @@ the
 You run the test with:
 
 ```bash
-pykern pytest pkmath_test.py
+pykern test tests/pkexample_test.py
 ```
 
 You could also run this particular test with `py.test pkmath_test.py`.
