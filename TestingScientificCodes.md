@@ -43,7 +43,7 @@ Less is more.
 We have built on [pytest](http://docs.pytest.org) to eliminate
 much of the boilerplate in testing. This allows you to write
 simple tests. For example, let's use the
-[pkmath.EMA](https://github.com/radiasoft/pykern/blob/master/pykern/pkmath.py)
+[pkexample.EMA](https://github.com/radiasoft/pykern/blob/master/pykern/pkexample.py)
 module, which computes an exponential moving average.
 Here's a simple test case:
 
