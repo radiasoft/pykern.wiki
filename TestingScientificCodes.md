@@ -66,8 +66,8 @@ You run the test with:
 pykern test tests/pkexample_test.py
 ```
 
-You could also run this particular test with `py.test pkmath_test.py`.
-You'll want to get used to using `pykern pytest`, because it sets up
+You could also run this particular test with `py.test tests/pkexample_test.py`.
+You'll want to get used to using `pykern test`, because it sets up
 the configuration environment properly, which you'll need for more
 complex tests. Note also that if you are using Bivio's emacs macros,
 you can run the test with `\C-c \C-m`.)
