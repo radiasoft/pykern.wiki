@@ -114,9 +114,12 @@ You can't have an EMA with a negative length so the EMA class
 constrains length to be greater than 0 so let's test that:
 
 ```python
-    with pytest.raises(AssertionError):
+    from pykern import pkunit
+    with pkunit.pkexcept(AssertionError):
         pkexample.EMA(0)
 ```
+(The pykern.pkunit module contains useful operations for unit tests)
+
 
 This is good enough. You don't need to test a bunch of different
 numbers. It's the boundary condition (0) that's important.
@@ -133,8 +136,11 @@ We'll add a test case to make sure the formula is right,
 since this is the meat of the module:
 
 ```python
-    assert 7.0 == e.compute(10.0), \
-        'Adding a value to the series changes the average'
+    pkunit.pkeq(
+       7.0, 
+       e.compute(10.0), 
+       'Adding a value to the series changes the average'
+    )
 ```
 
 There are many other cases we can think of, e.g. passing
