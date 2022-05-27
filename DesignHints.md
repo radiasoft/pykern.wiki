@@ -429,6 +429,41 @@ The creation of the name `n` (formerly `py_name`) still takes three
 lines, but those lines have far fewer characters (79 vs 140). The
 number of symbols is the same so it just makes it easier to recognize.
 
+If you have a const within a function however, don't name it with a single letter. This isn't an exception to the single letter local variable rule, because a const within a function is not a temporary variable, it's a named declaration. This improves readability similar to naming a function.
+
+For example, the function below has a const ```a``` declared with a single letter
+```javascript
+const millisecondsUntilNextFrameRequest = () => {
+    if (! isPlaying || isHidden) {
+        return 0;
+    }
+    const a = 1000;
+    var x = appState.models[modelName].framesPerSecond; 
+    if (! x) {
+        return  .5 * milliseconds;
+    }
+    return  milliseconds / parseInt(x);
+}
+```
+
+Here is the same function below without single letter consts:
+
+```javascript
+const millisecondsUntilNextFrameRequest = () => {
+    if (! isPlaying || isHidden) {
+        return 0;
+    }
+    const milliseconds = 1000;
+    var x = appState.models[modelName].framesPerSecond; 
+    if (! x) {
+        return  .5 * milliseconds;
+    }
+    return  milliseconds / parseInt(x);
+}
+```
+The semantics of a const can often be important like that of a function declaration, and gives context to the function without a single letter const. That missing context of the single letter const makes 1000 a magic number.
+
+
 The next section is cumbersome, but now it is clearer to the reader why:
 there are too many concepts. The conversion of the file name to a safe
 file name (stripping characters) should be moved into its own function.
