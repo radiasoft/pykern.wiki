@@ -360,7 +360,7 @@ names usually indicates the module is too large. Try to use Dict's to
 reduce the global name space clutter and make the objects accessible
 programmatically.
 
-If there's no existing external (non-private) for a global, prefix it
+zIf there's no existing external (non-private) for a global, prefix it
 with an underscore so that people know this is not a public interface.
 
 Parameters should describe what they are with respect to the function.
@@ -429,16 +429,22 @@ The creation of the name `n` (formerly `py_name`) still takes three
 lines, but those lines have far fewer characters (79 vs 140). The
 number of symbols is the same so it just makes it easier to recognize.
 
-If you have a const within a function however, don't name it with a single letter. This isn't an exception to the single letter local variable rule, because a const within a function is not a temporary variable, it's a named declaration. This improves readability similar to naming a function.
+If you have a constant within a function however, don't name it with a
+single letter. This isn't an exception to the single letter local
+variable rule, because a constant within a function is not a temporary
+variable, it's a named declaration. This improves readability similar
+to naming a function.
 
-For example, the function below has a const ```a``` declared with a single letter
+For example, the function below uses `a` as a named constant bound to
+the value `1000`:
+
 ```javascript
 const millisecondsUntilNextFrameRequest = () => {
     if (! isPlaying || isHidden) {
         return 0;
     }
     const a = 1000;
-    var x = appState.models[modelName].framesPerSecond; 
+    var x = appState.models[modelName].framesPerSecond;
     if (! x) {
         return  .5 * milliseconds;
     }
@@ -446,7 +452,8 @@ const millisecondsUntilNextFrameRequest = () => {
 }
 ```
 
-Here is the same function below without single letter consts:
+There is no way for the reader to derive the meaning of `1000`. Better
+to simply name it with its meaning as follows:
 
 ```javascript
 const millisecondsUntilNextFrameRequest = () => {
@@ -454,15 +461,17 @@ const millisecondsUntilNextFrameRequest = () => {
         return 0;
     }
     const milliseconds = 1000;
-    var x = appState.models[modelName].framesPerSecond; 
+    var x = appState.models[modelName].framesPerSecond;
     if (! x) {
         return  .5 * milliseconds;
     }
     return  milliseconds / parseInt(x);
 }
 ```
-The semantics of a const can often be important like that of a function declaration, and gives context to the function without a single letter const. That missing context of the single letter const makes 1000 a magic number.
 
+The semantics of a constant can often be important like that of a
+function declaration.. The named constant gives context, which clears
+up the meaning of the contextless expression `1000`.
 
 The next section is cumbersome, but now it is clearer to the reader why:
 there are too many concepts. The conversion of the file name to a safe
