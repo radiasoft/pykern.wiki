@@ -28,6 +28,10 @@ for the sake of your users.
 
 [Fail Fast by Jim Fowler](https://www.martinfowler.com/ieeeSoftware/failFast.pdf)
 
+[https://www.usenix.org/legacy/events/usits03/tech/full_papers/oppenheimer/oppenheimer.pdf
+
+[Why Do Computer Systems Stop and What Can Be Done About it?](https://www.hpl.hp.com/techreports/tandem/TR-85.7.pdf)
+
 ### YAGNI: Keep it simple, stupid
 
 [You Aren't Gonna Need It (YAGNI)](http://wiki.c2.com/?YouArentGonnaNeedIt)
