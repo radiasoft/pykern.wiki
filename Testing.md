@@ -51,7 +51,7 @@ fmt_string = '{} failed'
 pkunit.pkfail(fmt_string, 'this function')
 ```
 
-Raises `PKFail` exception, with `*args` or `**kwargs` passed to `fmt.format(*args, **kwargs)` as message. `PKFail` is subclass of AssertionError
+Raises `PKFail` exception, with `*args` or `**kwargs` passed to `fmt.format(*args, **kwargs)` as message. `PKFail` is subclass of `AssertionError`
 
 #### pkeq
 
