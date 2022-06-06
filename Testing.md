@@ -26,7 +26,7 @@ To run a specific test case:
 ```bash
 pykern test <path to python test file> case=<pattern to match the case name>
 ```
-To run tests files under . or ./tests:
+To run all test files under . or ./tests:
 ```bash
 pykern test
 ```
