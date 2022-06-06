@@ -1,10 +1,10 @@
 # Introduction
 
-Pykern provides a testing framework built on top of [pytest](http://docs.pytest.org) to eliminate much of the boilerplate in testing. This allows you to write simple tests.
+Pykern provides a framework built on top of [pytest](http://docs.pytest.org) to eliminate much of the boilerplate in testing.
 
-The example below is a very basic demonstration of how to write a pykern test. The pkunit module is imported unqualified (which is the Radiasoft convention for modules imported and used only within one function)
+The example below is a basic pykern test. 
 
-`foo()` is invoked and compared against an expected value with `pkeq()` which compares expected values with actual (more on this later).
+`test_foo()` calls `foo()` and compares the result against an expected value with [pkeq()](#pkeq) 
 
 ```python
 def test_foo():
@@ -15,24 +15,25 @@ def test_foo():
 ```
 ## Running Tests
 
-You run the test with:
+Run the test with:
 
 ```bash
 pykern test <path to test file>
 ```
 
-If you want to run a specific test case then you can use 
+To run a specific test case:
 
 ```bash
 pykern test <path to python test file> case=<pattern to match the case name>
 ```
+To run tests files under . or ./tests:
+```bash
+pykern test
+```
+Test files have to be suffixed with _test.py in order for pykern test to find them. Test output goes into <xyz>_test.log
 
-You can also just invoke `pykern test` if there is a tests/ sub directory within the directory you invoke pykern in, or if you are in that tests/ directory
-
-Even though `pykern test` is built on top of `pytest`, you'll want to get used to using `pykern test` rather than just `pytest ...`, because it sets up
-the configuration environment properly, which you'll need for more
-complex tests. Note also that if you are using Bivio's emacs macros,
-you can run the test with `\C-c \C-m`.)
+Note also that if you are using Bivio's emacs macros,
+you can run the test with `\C-c \C-m`
 
 ## PKunit module
 
@@ -50,14 +51,14 @@ fmt_string = '{} failed'
 pkunit.pkfail(fmt_string, 'this function')
 ```
 
-Raises PKFail exception, with *args or **kwargs passed to fmt.format(*args, **kwargs) as message. PKFail is subclass of AssertionError
+Raises `PKFail` exception, with `*args` or `**kwargs` passed to `fmt.format(*args, **kwargs)` as message. `PKFail` is subclass of AssertionError
 
 #### pkeq
 
 ```python 
 pkeq(expect, actual)
 ```
-Raises pkfail() if expect != actual
+Calls `pkfail()` if expect != actual
 
 #### pkexcept
 
