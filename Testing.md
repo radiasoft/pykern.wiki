@@ -64,41 +64,46 @@ Calls `pkfail()` if expect != actual
 
 ```python
 with pkunit.pkexcept(<exception class>, <fmt_str>):
-    <code that may trigger exception>
+    <code that should trigger exception>
 ```
-Expect an exception to be thrown and match or output msg
 
-i.e. Code in the `with pkunit.pkexcept(...` block will not trigger exception of class `<exception class>`
+If the argument is an exception class, passes when the code raises that exception; fails otherwise. If the argument is a regex, passes when the code raises any exception whose message matches that regex; fails otherwise
 
-Or, you can pass a regex into `pkexcept`
+Code under `with pkunit.pkexcept()` will not trigger exception of class `<exception class>`
 
-For example:
+Passing regex into `pkexcept` example:
 
 ```python
-with pkunit.pkexcept('missing parameter'):
+with pkunit.pkexcept(r'^missing'):
     assert 0, 'missing parameter in call'
 ```
 Expect output of exception to contain regex input
 
 #### pkok
 ```python
-pkunit.pkok(condition)
+pkunit.pkok(expression)
 ```
 
-If `condition` is not true, throw PKFail with calling context
+Passes if `expression` is truthy; fails otherwise
 
 #### pkre
-If actual does not match (re.search) expect_re, throw PKFail with calling context
 
-This example from `sirepo/tests/uri_router_test.py` compares a uri value with a regex to make sure the uri is the correct format
 ```python
-pkre('http://[^/]+/en$', uri)
+pkunit.pkre(regex, actual)
+```
+
+Passes if `actual` matches `regex` via `re.search()`; fails otherwise
+
+This example from `sirepo/tests/uri_router_test.py` compares a uri value with a regex to make sure the uri has the correct format
+
+```python
+pkunit.pkre('http://[^/]+/en$', uri)
 ```
 
 ### data_dir 
-It's nice to have a directory full of files that will be useful for a particular test. `data_dir` computes the data directory based on the test name. The test data directory is always ``<test>_data``, where ``<test>`` is the name of the test's python module with the ``_test`` or ``test_`` removed.  For example, if the test file is ``setup_test.py`` then the directory will be ``setup_data``.
+It's useful to keep files for a particular test in a single directory. `data_dir()` computes the data directory based on the test name. The test data directory is always ``<test>_data``, where ``<test>`` is the name of the test's python module with the ``_test`` removed.  For example, if the test file is ``setup_test.py`` then the directory will be ``setup_data``.
 
-This example highlights the usefulness of not having to manage directory structure when writing tests:
+For example, if the file `setup_test.py` contains
 
 ```python
 def test_example():
@@ -108,18 +113,20 @@ def test_example():
    pkeq(text, actual)
 ```
 
+`f` would point to `setup_data/test_file.txt`.
+
 We just have to know what the name of the file in data_dir is and we can easily get the path to it
 
 ### work_dir
-It's also useful to have a temporary directory for the output of operations of your test functions
+Also useful is a temporary directory for the output of test functions.
 
-`work_dir` returns ephemeral work directory, like `data_dir`, and creates it if necessary
+`work_dir()` returns ephemeral work directory, creating it if necessary, using the same rules as `data_dir()`. To continue the previous example, `work_dir()` in the file `setup_test.py` would create and reference `setup_work/`
 
 ### empty_work_dir
 
-Removes `work_dir` if it exists and creates. All contents of the test directory will be removed. Returns empty work directory
+If the directory defined in `work_dir()` exists, this removes it and its contents, recreates it, and returns the path
 
-The following example from `pykern/tests/pkio_test.py` makes use of an `empty_work_dir` to `write_text` to and to compare contents of writing.
+The following example from `pykern/tests/pkio_test.py` makes use of `empty_work_dir()` to test reading and writing text. 
 
 Note that `res` in `res = pkio.write_text(str(expect_res), write_content)` is the path to the file written by` pkio.write_text`, and that `expect_res` is the path to the work directory.
 
@@ -144,20 +151,22 @@ def test_write_text():
 ```
 ### save_chdir_work
 
-Saves and chdir to new empty `work_dir`. Can be used in a `with` block:
+This calls `empty_work_dir()` and navigates to it with `chdir()` by calling `pkio.save_chdir()` on `empty_work_dir()`.
+
 
 ```python
 with pkunit.save_chdir_work():
     <do stuff in work dir>
 ```
 
-`save_chdir_work` takes default parameter `is_pkunit_prefix` (set as False by default). This flag determines if the newly created `work_dir` will be the root of file I/O. 
-
+`save_chdir_work()` takes the default parameter `is_pkunit_prefix` (False by default). This flag determines if the newly created `work_dir()` will be the root of file I/O. 
 
 
 ### case_dirs
 
-Sets up `work_dir` by iterating ``*.in`` in `data_dir` Every ``<case-name>.in`` is copied recursively to ``<case-name>`` in `work_dir`. This function then yields that directory. The test can then run the function to be tested. When test yields to the generator, this function looks for all files in `data_dir` in the sub-directory ``<case-name>.out``. Each of these expect files is compared to the corresponding `work_dir` actual file using `file_eq`.
+Sets up `work_dir()` by iterating the ``*.in`` subdirectory in `data_dir()`. Every ``<case-name>.in`` is copied recursively to ``<case-name>`` in `work_dir()`. This function then yields that directory. 
+
+All files in `data_dir()` in the sub-directory ``<case-name>.out`` are `expect` files. Each of these `expect` files can be compared to the corresponding `work_dir()` actual file using `file_eq`.
 
 Excel spreadsheets are supported. If you want to automatically compare xlsx files, you need to install ``pandas``, which will be used to convert Excel files as follows. If the name of the expect (out) file is ``foo.csv``, then the first sheet (sheet 0) in the corresponding work_dir xlsx will be converted to ``foo.csv`` before comparison.  If the expect (out) file has a ``#<digit>``, e.g. ``foo#3.csv``, then the fourth sheet will be extracted from the actual xlsx to ``foo#3.csv`` in the work_dir.
 
@@ -165,10 +174,12 @@ Returns:
     py.path.local: case directory created in work_dir (also PWD)
 
 ```python
-for d in pkunit.caste_dirs():
+for d in pkunit.case_dirs():
     i = d.join(<fname>).read()
+    ...
 ```
-The above will read from the `work_dir` files that have been copied recursively from `data_dir` and save them in `i` to be used as needed.
+
+In the above example, `d` is the case directory copied to `work_dir()`. This means that in `data_dir()` there were subdirs named `*.in`. The subdirs copied to `work_dir()` can now be manipulated as needed for the test.
 
 ### file_eq
 
