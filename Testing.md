@@ -183,43 +183,49 @@ In the above example, `d` is the case directory copied to `work_dir()`. This mea
 
 ### file_eq
 
-file_eq is a flexible pkunit file comparison function.
+file_eq is a flexible file comparison function.
 
 The handle for file_eq is:
 ```python
 def file_eq(expect_path, *args, **kwargs):
 ```
 
-It takes an `expect_path` as well as keyword and positional arguments that set `actual` or `actual_path`.  If `expect_path` and `actual_path` both exist, they will be compared as plain text. If `actual_path` does not exist, it will be created from `actual`. 
+It takes a path to a file in the work directory and either a positional argument specifying content for comparison, a keyword argument `actual` specifying the same content, or a keyword argument `actual_path` (string literal) specifying the path to a file for comparison. The three options are mutually exclusive. If `file_eq()` fails, it will output a `diff` to help pinpoint the discrepancies.
 
-`actual` will be set by args[0]. But if *args are not specified then `actual` will be determined by `actual_path` keyword argument, or by you setting `actual` as a keyword arg.
-
-Note: you may only specify one or no positional args. This is because you can only provide one `actual`. Also, you may not provide both a positional `actual` and a keyword arg `actual`.
-
-So you can provide `actual` as a positional arg, or as a keyword arg, or you can specify the `actual_path` as a keyword argument. This gives the user quite a bit of flexibility.
-
-`expect_path` can take `.jinja`, `.json`, `.csv` or just plain text. `actual` can be all of the same as `expect_path` or even `.xlsx` which is   then converted to `.csv` to be compared with `expect_path`. Note that if you want to automatically compare xlsx files, you need to install `pandas`.
-
-If `expect_path` ends in ``.json`` and `actual_path` does not exist, `pkjson` will be used to load `expect_path` and a data structure comparison will be used with `actual` and `actual_path` will be written. This allows easy testing of complex results.
-
-If `expect_path` ends with ``.jinja``, it will be rendered with `pykern.pkjina.render_file`, and you must supply `j2_ctx` in kwargs.
+If `expect_path` and `actual_path` both exist, they will be compared as plain text. If `actual_path` does not exist, it will be created from `actual`. `expect_path` can optionally be passed to `file_eq()` as a keyword param. 
 
 
-#### file_eq Example:
+ When comparing a .json file to content specified by `actual`, `file_eq()` uses [pkjson](https://github.com/radiasoft/pykern/blob/master/pykern/pkjson.py) to load and parse the file to make the comparison, and to write the contents of `actual` to a file in `work_dir()`.
 
-Say you wanted to compare the result of some operations on an xlsx/csv file with an expected result.
+
+`file_eq()` can compare compare .txt, .csv., jinja, or .json files, and, if the [pandas](https://pandas.pydata.org/) package is installed, .xlsx
+
+
+When comparing .jinja, file_eq() renders it with [pykern.pkjina.render_file](https://github.com/radiasoft/pykern/blob/723ac21cbb56ed3afd08afc6b5354666cae0d766/pykern/pkjinja.py#L19) using a jinja context supplied by the j2_ctx keyword argument
+
+#### file_eq Examples:
+
+Basic usage:
 
 ```python
-… operations that establish actual_path contents and set actual_path to variable `a` set to actual_path
+file_eq('expected_results.txt', actual_path='actual_results.txt')
+```
+
+The example below shows how to compare .xlsx `actual` with .csv `expect`:
+
+```python
 file_eq(
     expect_path=’example.csv’,
-    actual_path=a
+    actual_path='example.xlsx'
 )
 ```
 
+
+
 #### Note: 
 
-If you use file_eq and  get a diff that shows a `No newline at end of file` message for both `expect` and `actual` this can be ignored. However, there may be other diff between `expect` and `actual`, so carefully check the result of the test.
+If `file_eq()` fails and the diff includes a `No newline at end of file` message for both `expect` and `actual`, it can be ignored. However, there may be other differences, so carefully check the result of the test.
+
 
 
 
