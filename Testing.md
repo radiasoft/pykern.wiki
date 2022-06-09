@@ -168,7 +168,6 @@ Sets up `work_dir()` by iterating the ``*.in`` subdirectory in `data_dir()`. Eve
 
 All files in `data_dir()` in the sub-directory ``<case-name>.out`` are `expect` files. Each of these `expect` files can be compared to the corresponding `work_dir()` actual file using `file_eq`.
 
-Excel spreadsheets are supported. If you want to automatically compare xlsx files, you need to install ``pandas``, which will be used to convert Excel files as follows. If the name of the expect (out) file is ``foo.csv``, then the first sheet (sheet 0) in the corresponding work_dir xlsx will be converted to ``foo.csv`` before comparison.  If the expect (out) file has a ``#<digit>``, e.g. ``foo#3.csv``, then the fourth sheet will be extracted from the actual xlsx to ``foo#3.csv`` in the work_dir.
 
 Returns:
     py.path.local: case directory created in work_dir (also PWD)
@@ -198,7 +197,7 @@ If `expect_path` and `actual_path` both exist, they will be compared as plain te
  When comparing a .json file to content specified by `actual`, `file_eq()` uses [pkjson](https://github.com/radiasoft/pykern/blob/master/pykern/pkjson.py) to load and parse the file to make the comparison, and to write the contents of `actual` to a file in `work_dir()`.
 
 
-`file_eq()` can compare compare .txt, .csv., jinja, or .json files, and, if the [pandas](https://pandas.pydata.org/) package is installed, .xlsx
+`file_eq()` can compare compare .txt, .csv., jinja, or .json files, and, if the [pandas](https://pandas.pydata.org/) package is installed, .xlsx. For `file_eq()` and `case_dirs()`, if the name of the expect (out) file is `foo.csv`, then the first sheet (sheet 0) in the corresponding work_dir xlsx will be converted to `foo.csv` before comparison. If the expect (out) file has a #<digit>, e.g. `foo#3.csv`, then the fourth sheet will be extracted from the actual xlsx to `foo#3.csv` in the work_dir.
 
 
 When comparing .jinja, file_eq() renders it with [pykern.pkjina.render_file](https://github.com/radiasoft/pykern/blob/723ac21cbb56ed3afd08afc6b5354666cae0d766/pykern/pkjinja.py#L19) using a jinja context supplied by the j2_ctx keyword argument
@@ -219,7 +218,6 @@ file_eq(
     actual_path='example.xlsx'
 )
 ```
-
 
 
 #### Note: 
