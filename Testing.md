@@ -164,7 +164,7 @@ with pkunit.save_chdir_work():
 
 ### case_dirs
 
-Sets up `work_dir()` by iterating the ``*.in`` subdirectory in `data_dir()`. Every ``<case-name>.in`` is copied recursively to ``<case-name>`` in `work_dir()`. This function then yields that directory. 
+Sets up `work_dir()` by iterating the ``/*.in`` subdirectory in `data_dir()`. Every ``/<case-name>.in`` is copied recursively to ``/<case-name>`` in `work_dir()`. This function then yields that directory. If you want to only use cases from some specific `/<case-name>.in` subdir, and not all `/*.in` subdirs, you can pass a `group_prefix` default parameter value ('' by default) to `case_dirs()`. This will perform the regular operations but only on `/<case-name>.in`. 
 
 All files in `data_dir()` in the sub-directory ``<case-name>.out`` are `expect` files. Each of these `expect` files can be compared to the corresponding `work_dir()` actual file using `file_eq`.
 
@@ -179,6 +179,17 @@ for d in pkunit.case_dirs():
 ```
 
 In the above example, `d` is the case directory copied to `work_dir()`. This means that in `data_dir()` there were subdirs named `*.in`. The subdirs copied to `work_dir()` can now be manipulated as needed for the test.
+
+Example using `group_prefix`:
+
+```python
+from pykern.pkcli import fmt
+def test_group_prefix_example():
+    for d in pkunit.case_dirs('fmt_dir'):
+        fmt.run(d)
+```
+
+This example has `group_prefix='fmt_dir'`. It will iterate over `data_dir/fmt_dir.in`, copy those files to `work_dir/fmt_dir` to be used as input, run `fmt.run()` on the `case_dir` in question, and then `file_eq()` on the output and expected output copied from `<case-name>.out`. All other `/*.in` subdirs will be skipped over in this test
 
 ### file_eq
 
