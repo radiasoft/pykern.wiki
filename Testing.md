@@ -2,24 +2,53 @@
 
 Pykern provides a framework built on top of [pytest](http://docs.pytest.org) to eliminate much of the boilerplate in testing.
 
-The example below is a basic pykern test. 
+The example below is a basic pykern test.
 
-`test_foo()` calls `foo()` and compares the result against an expected value with [pkeq()](#pkeq) 
+All tests are located in the `tests` directory in a repository. `tests` is
+structured identically to the repository, for example, if you have a `pkcli` test
+you would put the test file in `tests/pkcli` directory.
+
+A test file ends `_test.py`. For example, the test for `pykern.pkyaml` is
+`tests/pkyaml_test.py`.
+
+Let's write a test for `echo` in the `pykern.pkcli.pkexample`
+module. `echo` concatenates a `suffix` string and an optional `prefix`
+string. The first test case checks we can create "hello world" from
+a prefix "hello " and suffix "world":
+
+Let
 
 ```python
-def test_foo():
+"""Test pykern.pkcli.pkexample
+
+:copyright: Copyright (c) 2022 RadiaSoft LLC.  All Rights Reserved.
+:license: http://www.apache.org/licenses/LICENSE-2.0.html
+"""
+import pytest
+
+def test_echo():
     from pykern import pkunit
-    a = foo()
-    e = expected_value
-    pkunit.pkeq(e, a)
+    from pykern.pkcli import pkexample
+
+    pkunit.pkeq('ab', pkexample.echo(prefix='a', suffix='b'))
 ```
+
+The first thing to notice is that the only global import is `pytest`.
+
+
 ## Running Tests
 
-Run the test with:
+Run the test on the command line:
 
 ```bash
-pykern test <path to test file>
+$ pykern test tests/pkcli/pkexample_test.py
+pkexample_test.py pass
+passed=1
 ```
+
+This runs all cases in the test. A
+
+## Run specific cases
 
 To run a specific test case:
 
@@ -55,7 +84,7 @@ Raises `PKFail` exception, with `*args` or `**kwargs` passed to `fmt.format(*arg
 
 #### pkeq
 
-```python 
+```python
 pkeq(expect, actual)
 ```
 Calls `pkfail()` if expect != actual
@@ -100,7 +129,7 @@ This example from `sirepo/tests/uri_router_test.py` compares a uri value with a 
 pkunit.pkre('http://[^/]+/en$', uri)
 ```
 
-### data_dir 
+### data_dir
 It's useful to keep files for a particular test in a single directory. `data_dir()` computes the data directory based on the test name. The test data directory is always ``<test>_data``, where ``<test>`` is the name of the test's python module with the ``_test`` removed.  For example, if the test file is ``setup_test.py`` then the directory will be ``setup_data``.
 
 For example, if the file `setup_test.py` contains
@@ -126,7 +155,7 @@ Also useful is a temporary directory for the output of test functions.
 
 If the directory defined in `work_dir()` exists, this removes it and its contents, recreates it, and returns the path
 
-The following example from `pykern/tests/pkio_test.py` makes use of `empty_work_dir()` to test reading and writing text. 
+The following example from `pykern/tests/pkio_test.py` makes use of `empty_work_dir()` to test reading and writing text.
 
 Note that `res` in `res = pkio.write_text(str(expect_res), write_content)` is the path to the file written by` pkio.write_text`, and that `expect_res` is the path to the work directory.
 
@@ -159,12 +188,12 @@ with pkunit.save_chdir_work():
     <do stuff in work dir>
 ```
 
-`save_chdir_work()` takes the default parameter `is_pkunit_prefix` (False by default). This flag determines if the newly created `work_dir()` will be the root of file I/O. 
+`save_chdir_work()` takes the default parameter `is_pkunit_prefix` (False by default). This flag determines if the newly created `work_dir()` will be the root of file I/O.
 
 
 ### case_dirs
 
-Sets up `work_dir()` by iterating the ``/*.in`` subdirectory in `data_dir()`. Every ``/<case-name>.in`` is copied recursively to ``/<case-name>`` in `work_dir()`. This function then yields that directory. If you want to only use cases from some specific `/<case-name>.in` subdir, and not all `/*.in` subdirs, you can pass a `group_prefix` default parameter value ('' by default) to `case_dirs()`. This will perform the regular operations but only on `/<case-name>.in`. 
+Sets up `work_dir()` by iterating the ``/*.in`` subdirectory in `data_dir()`. Every ``/<case-name>.in`` is copied recursively to ``/<case-name>`` in `work_dir()`. This function then yields that directory. If you want to only use cases from some specific `/<case-name>.in` subdir, and not all `/*.in` subdirs, you can pass a `group_prefix` default parameter value ('' by default) to `case_dirs()`. This will perform the regular operations but only on `/<case-name>.in`.
 
 All files in `data_dir()` in the sub-directory ``<case-name>.out`` are `expect` files. Each of these `expect` files can be compared to the corresponding `work_dir()` actual file using `file_eq`.
 
@@ -202,7 +231,7 @@ def file_eq(expect_path, *args, **kwargs):
 
 It takes a path to a file in the work directory and either a positional argument specifying content for comparison, a keyword argument `actual` specifying the same content, or a keyword argument `actual_path` (string literal) specifying the path to a file for comparison. The three options are mutually exclusive. If `file_eq()` fails, it will output a `diff` to help pinpoint the discrepancies.
 
-If `expect_path` and `actual_path` both exist, they will be compared as plain text. If `actual_path` does not exist, it will be created from `actual`. `expect_path` can optionally be passed to `file_eq()` as a keyword param. 
+If `expect_path` and `actual_path` both exist, they will be compared as plain text. If `actual_path` does not exist, it will be created from `actual`. `expect_path` can optionally be passed to `file_eq()` as a keyword param.
 
 
  When comparing a .json file to content specified by `actual`, `file_eq()` uses [pkjson](https://github.com/radiasoft/pykern/blob/master/pykern/pkjson.py) to load and parse the file to make the comparison, and to write the contents of `actual` to a file in `work_dir()`.
@@ -231,11 +260,6 @@ file_eq(
 ```
 
 
-#### Note: 
+#### Note:
 
 If `file_eq()` fails and the diff includes a `No newline at end of file` message for both `expect` and `actual`, it can be ignored. However, there may be other differences, so carefully check the result of the test.
-
-
-
-
-
