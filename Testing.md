@@ -11,12 +11,10 @@ you would put the test file in `tests/pkcli` directory.
 A test file ends `_test.py`. For example, the test for `pykern.pkyaml` is
 `tests/pkyaml_test.py`.
 
-Let's write a test for `echo` in the `pykern.pkcli.pkexample`
-module. `echo` concatenates a `suffix` string and an optional `prefix`
-string. The first test case checks we can create "hello world" from
-a prefix "hello " and suffix "world":
-
-Let
+Let's write a test for `echo()` in the `pykern.pkcli.pkexample`
+module. `echo()` concatenates a `suffix` string and an optional
+`prefix` string. The first case `test_echo()` asserts that "hello
+world" is returned when prefix "hello " and suffix "world" are passed:
 
 ```python
 """Test pykern.pkcli.pkexample
@@ -30,15 +28,10 @@ def test_echo():
     from pykern import pkunit
     from pykern.pkcli import pkexample
 
-    pkunit.pkeq('ab', pkexample.echo(prefix='a', suffix='b'))
+    pkunit.pkeq('hello world, pkexample.echo(prefix='hello ', suffix='world'))
 ```
 
-The first thing to notice is that the only global import is `pytest`.
-
-
-## Running Tests
-
-Run the test on the command line:
+We can run this test this way:
 
 ```bash
 $ pykern test tests/pkcli/pkexample_test.py
@@ -46,7 +39,87 @@ pkexample_test.py pass
 passed=1
 ```
 
-This runs all cases in the test. A
+## Test files
+
+It's always good to have a docstring so that's first. If there are a
+lot of test files for the same module, you can describe the particular
+case(s) in the docstring that are handled in the test file.
+
+The first difference you might notice is that `pytest` is only one
+global import. This is necessary to prevent other modules from
+initializing before the environment for the test is set up. In this
+case, it doesn't matter, but for more sophisticated tests, it's
+necessary.
+
+The case functions always begin with the word `test_`. If you want to
+comment out a case, all you have to is change the name to say
+`xtest_`, and pytest won't include it in the cases to run.
+
+## Case functions
+
+A case function begins with some imports, typically including the
+module under test. These imports are unqualified to prevent
+modification of the global name
+space. [TODO(robnagler): need to link to DesignHints discussion which has yet to be written.]
+You will also likely import `pykern.pkunit` (unqualified) so that you
+can have convenient comparison functions.
+
+The rest of the case function calls functions in the module under test
+and checks conditions. There can be multiple conditions tested. In this
+case, there's only one call and only one condition.
+
+## `pykern.pkunit`
+
+There are many functions in `pkunit`. The most common one is `pkeq`
+which compares an expected on the left with the actual value on the
+right. You can of course call `pkeq` with keyword arguments `expect`
+and `actual`, but that's inconvenient when you are writing many conditions.
+
+When the `expect` and `actual` are equal, `pkeq` returns without a
+message. This is typical for condition functions. You only want to
+know when there is an unexpected actual value. For example, let's change
+the suffix `world` to `venus`:
+
+```py
+    pkunit.pkeq('hello world', pkexample.echo(prefix='hello ', suffix='venus'))
+```
+
+And, run the test:
+
+```sh
+$ pykern test tests/pkcli/pkexample_test.py
+pkexample_test.py FAIL pkexample_test.log
+================================ test session starts =================================
+platform linux -- Python 3.7.2, pytest-6.2.4, py-1.10.0, pluggy-0.13.1 -- /home/vagrant/.pyenv/versions/3.7.2/envs/py3/bin/python
+cachedir: .pytest_cache
+rootdir: /home/vagrant/src/radiasoft/pykern
+plugins: anyio-3.3.0
+collecting ... collected 1 item
+
+pkexample_test.py::test_echo FAILED
+
+====================================== FAILURES ======================================
+_____________________________________ test_echo ______________________________________
+Traceback (most recent call last):
+  File "/home/vagrant/src/radiasoft/pykern/tests/pkcli/pkexample_test.py", line 12, in test_echo
+    pkunit.pkeq('hello world', pkexample.echo(prefix='hello ', suffix='venus'))
+  File "/home/vagrant/src/radiasoft/pykern/pykern/pkunit.py", line 292, in pkeq
+    pkfail('expect={} != actual={}', expect, actual)
+  File "/home/vagrant/src/radiasoft/pykern/pykern/pkunit.py", line 305, in pkfail
+    raise PKFail('{} {}'.format(call, msg))
+pykern.pkunit.PKFail: pkexample_test.py:12:test_echo expect=hello world != actual=hello venus
+================================= 1 failed in 0.21s ==================================
+error: FAILED=1 passed=0
+```
+
+That's certainly not a "quiet" output. Most of it is uninteresting. However, you clearly see the test failed, and why:
+
+```txt
+pykern.pkunit.PKFail: pkexample_test.py:12:test_echo expect=hello world != actual=hello venus
+```
+
+That's how `pkunit` outputs all failures it detects. You can search
+for `pkunit.PKFail` to find the error message.
 
 ## Run specific cases
 
