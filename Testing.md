@@ -52,7 +52,7 @@ case, it doesn't matter, but for more sophisticated tests, it's
 necessary.
 
 The case functions always begin with the word `test_`. If you want to
-comment out a case, all you have to is change the name to say
+comment out a case, all you have to is change the name to, say,
 `xtest_`, and pytest won't include it in the cases to run.
 
 ## Case functions
