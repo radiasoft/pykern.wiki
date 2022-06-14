@@ -28,7 +28,7 @@ def test_echo():
     from pykern import pkunit
     from pykern.pkcli import pkexample
 
-    pkunit.pkeq('hello world, pkexample.echo(prefix='hello ', suffix='world'))
+    pkunit.pkeq('hello world', pkexample.echo(prefix='hello ', suffix='world'))
 ```
 
 We can run this test this way:
@@ -41,7 +41,7 @@ passed=1
 
 ## Test files
 
-It's always good to have a docstring so that's first. If there are a
+It's always good to have a docstring so that's the first thing in a module. If there are a
 lot of test files for the same module, you can describe the particular
 case(s) in the docstring that are handled in the test file.
 
