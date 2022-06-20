@@ -5,7 +5,7 @@ Pykern provides a framework built on top of [pytest](http://docs.pytest.org) to 
 The example below is a basic pykern test.
 
 All tests are located in the `tests` directory in a repository. `tests` is
-structured identically to the repository, for example, if you have a `pkcli` test
+structured identically to the repository; for example, if you have a `pkcli` test
 you would put the test file in `tests/pkcli` directory.
 
 A test file ends `_test.py`. For example, the test for `pykern.pkyaml` is
