@@ -19,6 +19,10 @@ world" is returned when prefix "hello " and suffix "world" are passed:
 ```python
 """Test pykern.pkcli.pkexample
 
+A collection of example command line tests:
+
+    test_echo(): tests the concatenation of a prefix and suffix
+
 :copyright: Copyright (c) 2022 RadiaSoft LLC.  All Rights Reserved.
 :license: http://www.apache.org/licenses/LICENSE-2.0.html
 """
@@ -31,7 +35,7 @@ def test_echo():
     pkunit.pkeq('hello world', pkexample.echo(prefix='hello ', suffix='world'))
 ```
 
-We can run this test this way:
+We can then run this test with:
 
 ```bash
 $ pykern test tests/pkcli/pkexample_test.py
@@ -39,52 +43,59 @@ pkexample_test.py pass
 passed=1
 ```
 
-## Test files
+We return to this example in the sections below.
 
-It's always good to have a docstring so that's the first thing in a module. If there are a
-lot of test files for the same module, you can describe the particular
-case(s) in the docstring that are handled in the test file.
+## Test file
 
-The first difference you might notice is that `pytest` is only one
+### docstring
+
+The module starts with a docstring. Use it to describe the general purpose of the module and the specific cases it contains.
+
+### import
+
+In contrast to our [usual style](https://github.com/radiasoft/pykern/blob/master/pykern/pkexample.py), `pytest` is only one
 global import. This is necessary to prevent other modules from
-initializing before the environment for the test is set up. In this
-case, it doesn't matter, but for more sophisticated tests, it's
-necessary.
+initializing before the environment for the test is set up. In our example it doesn't matter, but more sophisticated tests[TODO(???): provide a link to such case] will break.
 
-The case functions always begin with the word `test_`. If you want to
-comment out a case, all you have to is change the name to, say,
-`xtest_`, and pytest won't include it in the cases to run.
+### Case functions
 
-## Case functions
+The case functions must begin with `test_`. To
+exclude a case, change the name to, say,
+`xtest_`, and pytest will omit it from the cases to run.
 
 A case function begins with some imports, typically including the
 module under test. These imports are unqualified to prevent
 modification of the global name
 space. [TODO(robnagler): need to link to DesignHints discussion which has yet to be written.]
-You will also likely import `pykern.pkunit` (unqualified) so that you
-can have convenient comparison functions.
+For convenient comparison functions, also import `pykern.pkunit` (unqualified).
 
 The rest of the case function calls functions in the module under test
-and checks conditions. There can be multiple conditions tested. In this
-case, there's only one call and only one condition.
+and checks conditions. Our example has only one call and only one condition, but a case function may contain 
+any number of conditions.
 
 ## `pykern.pkunit`
 
-There are many functions in `pkunit`. The most common one is `pkeq`
-which compares an expected on the left with the actual value on the
-right. You can of course call `pkeq` with keyword arguments `expect`
-and `actual`, but that's inconvenient when you are writing many conditions.
+`pkunit` supplies many functions. The most common is `pkeq`
+which compares an expected value on the left to the actual value on the
+right. `pkeq` also accepts the keyword arguments `expect`
+and `actual`; our example would then be
 
-When the `expect` and `actual` are equal, `pkeq` returns without a
-message. This is typical for condition functions. You only want to
-know when there is an unexpected actual value. For example, let's change
+```
+pkunit.pkeq(expect='hello world', actual=pkexample.echo(prefix='hello ', suffix='world'))
+```
+
+However, the simpler syntax is more convenient when multiplied over many conditions.
+
+When `expect` and `actual` are equal, `pkeq` returns without a
+message. This is typical for condition functions: the point is to
+know when the actual value is unexpected. For example, let's change
 the suffix `world` to `venus`:
 
-```py
+```python
     pkunit.pkeq('hello world', pkexample.echo(prefix='hello ', suffix='venus'))
 ```
 
-And, run the test:
+and run the test:
 
 ```sh
 $ pykern test tests/pkcli/pkexample_test.py
@@ -112,13 +123,13 @@ pykern.pkunit.PKFail: pkexample_test.py:12:test_echo expect=hello world != actua
 error: FAILED=1 passed=0
 ```
 
-That's certainly not a "quiet" output. Most of it is uninteresting. However, you clearly see the test failed, and why:
+Most of the output -- which can be voluminous --  is uninteresting. However, it is clear that the test failed, and why:
 
 ```txt
 pykern.pkunit.PKFail: pkexample_test.py:12:test_echo expect=hello world != actual=hello venus
 ```
 
-That's how `pkunit` outputs all failures it detects. You can search
+`pkunit` outputs all failures it detects the same way. Search
 for `pkunit.PKFail` to find the error message.
 
 ## Run specific cases
@@ -132,9 +143,9 @@ To run all test files under . or ./tests:
 ```bash
 pykern test
 ```
-Test files have to be suffixed with _test.py in order for pykern test to find them. Test output goes into <xyz>_test.log
+Test file names must end with _test.py in order for pykern test to find them. Test output goes into <xyz>_test.log
 
-Note also that if you are using Bivio's emacs macros,
+Note also that if you are using Bivio's emacs macros[TODO(???) add a link to these if possible],
 you can run the test with `\C-c \C-m`
 
 ## PKunit module
@@ -153,14 +164,14 @@ fmt_string = '{} failed'
 pkunit.pkfail(fmt_string, 'this function')
 ```
 
-Raises `PKFail` exception, with `*args` or `**kwargs` passed to `fmt.format(*args, **kwargs)` as message. `PKFail` is subclass of `AssertionError`
+Raises `PKFail` exception, with `*args` or `**kwargs` passed to `fmt.format(*args, **kwargs)` as message. `PKFail` is a subclass of `AssertionError`. All the operations below call `pkfail()` on failure.
 
 #### pkeq
 
 ```python
 pkeq(expect, actual)
 ```
-Calls `pkfail()` if expect != actual
+Passes if `expect` == `actual`; fails otherwise
 
 #### pkexcept
 
@@ -171,15 +182,20 @@ with pkunit.pkexcept(<exception class>, <fmt_str>):
 
 If the argument is an exception class, passes when the code raises that exception; fails otherwise. If the argument is a regex, passes when the code raises any exception whose message matches that regex; fails otherwise
 
-Code under `with pkunit.pkexcept()` will not trigger exception of class `<exception class>`
+For example, passing an exception:
+```python
+with pkunit.pkexcept(ZeroDivisionError):
+    a = 0
+    b = 1
+    c = b / a
+```
+(note that code under `with pkunit.pkexcept()` will **not** raise an exception of class `<exception class>`)
 
-Passing regex into `pkexcept` example:
-
+Passing a regex:
 ```python
 with pkunit.pkexcept(r'^missing'):
     assert 0, 'missing parameter in call'
 ```
-Expect output of exception to contain regex input
 
 #### pkok
 ```python
