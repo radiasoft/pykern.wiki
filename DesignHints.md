@@ -877,6 +877,9 @@ The writer is increasing readability at the moment of writing,
 not for the reader who shows up two years later to figure
 out a bug.
 
+[Longer article](https://www.robnagler.com/2014/06/27/PythonTip-Import-From-Considered-Harmful.html)
+discusses in detail.
+
 ### Versions in requirements.txt
 
 When you specify a package, avoid specifying a version. With Docker,
