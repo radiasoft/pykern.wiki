@@ -90,7 +90,8 @@ for _ in range(30):
         break
     time.sleep(0.1)
 else:
-    pkunit.pkfail('runner daemon did not start up')
+    pkunit.pkfail("runner daemon did not start up")
+
 ```
 
 Here we ensure the loop exits after 3 seconds if the file never shows
@@ -190,9 +191,12 @@ When a data structure is misaligned with an algorithm, the code gets longer and 
 paths = []
 for lf_prop in LOADED_FILE_PROPS:
     paths.extend(
-        map(lambda file_name:
-            _pkg_relative_path_static(file_type + '/' + lf_prop.dir, file_name),
-            schema[lf_prop.source][file_type])
+        map(
+            lambda file_name: _pkg_relative_path_static(
+                file_type + "/" + lf_prop.dir, file_name
+            ),
+            schema[lf_prop.source][file_type],
+        )
     )
 return paths
 ```
@@ -201,8 +205,8 @@ LOADED_FILE_PROPS happens to be only used for this purpose and looks like:
 
 ```py
 LOADED_FILE_PROPS = [
-   pkcollections.Dict(source='external', dir='ext'),
-   pkcollections.Dict(source='local', dir=''),
+    pkcollections.Dict(source="external", dir="ext"),
+    pkcollections.Dict(source="local", dir=""),
 ]
 ```
 
@@ -210,8 +214,8 @@ A better data structure would be:
 
 ```py
 LOADED_FILE_PROPS = (
-    ('external', 'ext'),
-    ('local', ''),
+    ("external", "ext"),
+    ("local", ""),
 )
 ```
 
@@ -222,7 +226,7 @@ paths = []
 for prop, path in LOADED_FILE_PROPS:
     paths.extend(
         map(
-            lambda p: _pkg_relative_path_static(file_type + '/' + path, p),
+            lambda p: _pkg_relative_path_static(file_type + "/" + path, p),
             schema[prop][file_type],
         )
     )
@@ -241,21 +245,23 @@ Here's the definition:
 
 ```py
 def _pkg_relative_path_static(file_dir, file_name):
-    if file_name[0] == '/':
+    if file_name[0] == "/":
         return file_name
-    root = str(pkresource.filename(''))
-    return str(static_file_path(file_dir, file_name))[len(root):]
+    root = str(pkresource.filename(""))
+    return str(static_file_path(file_dir, file_name))[len(root) :]
+
 ```
 
 The function could easily be a loop, and hoisting the loop invariant:
 
 ```py
 def _pkg_static_paths(prefix, paths):
-    root_len = len(str(pkresource.filename(''))
+    root_len = len(str(pkresource.filename("")))
     return map(
-        lambda p: p if p[0] == '/' else str(static_file_path(prefix, p))[root_len:],
+        lambda p: p if p[0] == "/" else str(static_file_path(prefix, p))[root_len:],
         paths,
     )
+
 ```
 
 Then the use becomes:
@@ -263,7 +269,7 @@ Then the use becomes:
 ```py
 return list(
     itertools.chain_from_iterable(
-        _pkg_static_paths(file_type + '/' + p, schema[k][file_type])
+        _pkg_static_paths(file_type + "/" + p, schema[k][file_type])
             for k, p in LOADED_FILE_PROPS,
     ),
 )
@@ -280,9 +286,9 @@ In the previous section, we have:
 
 ```py
 def _pkg_static_paths(prefix, paths):
-    root_len = len(str(pkresource.filename(''))
+    root_len = len(str(pkresource.filename("")))
     return map(
-        lambda p: p if p[0] == '/' else str(static_file_path(prefix, p))[root_len:],
+        lambda p: p if p[0] == "/" else str(static_file_path(prefix, p))[root_len:],
         paths,
     )
 ```
@@ -295,12 +301,14 @@ the pkresource so make a function for it, which describes what it is doing:
 ```py
 def _pkg_static_paths(prefix, paths):
     return map(
-        lambda p: p if p[0] == '/' else _static_file_uri(prefix, p),
+        lambda p: p if p[0] == "/" else _static_file_uri(prefix, p),
         paths,
     )
 
+
 def _static_file_uri(prefix, path):
-    return '/' + pkresource.filename('').bestrelpath(static_file_path(prefix, path))
+    return "/" + pkresource.filename("").bestrelpath(static_file_path(prefix, path))
+
 ```
 
 This is another case of a function use mismatch. `static_file_path` was only used in this case
@@ -390,15 +398,16 @@ def api_pythonSource(simulation_type, simulation_id, model=None, report=None):
     data = simulation_db.read_simulation_json(simulation_type, sid=simulation_id)
     template = sirepo.template.import_module(data)
     sim_name = data.models.simulation.name.lower()
-    report_rider = '' if report is None else '-' + report.lower()
+    report_rider = "" if report is None else "-" + report.lower()
     py_name = sim_name + report_rider
-    py_name = re.sub(r'[\"&\'()+,/:<>?\[\]\\`{}|]', '', py_name)
-    py_name = re.sub(r'\s', '-', py_name)
+    py_name = re.sub(r"[\"&\'()+,/:<>?\[\]\\`{}|]", "", py_name)
+    py_name = re.sub(r"\s", "-", py_name)
     return _as_attachment(
         flask.make_response(template.python_source_for_model(data, model)),
-        'text/x-python',
-        '{}.py'.format(py_name),
+        "text/x-python",
+        "{}.py".format(py_name),
     )
+
 ```
 
 Here's the function after a simple refactoring:
@@ -408,21 +417,21 @@ def api_pythonSource(simulation_type, simulation_id, model=None, report=None):
     d = simulation_db.read_simulation_json(simulation_type, sid=simulation_id)
     n = d.models.simulation.name.lower()
     if report:
-        n += '-' + report.lower()
+        n += "-" + report.lower()
     return _as_attachment(
         flask.make_response(
-            sirepo.template.import_module(d)\
-                .python_source_for_model(d, model),
+            sirepo.template.import_module(d).python_source_for_model(d, model),
         ),
-        'text/x-python',
-        '{}.py'.format(
+        "text/x-python",
+        "{}.py".format(
             re.sub(
-                r'\s',
-                '-',
-                re.sub(r'[\"&\'()+,/:<>?\[\]\\`{}|]', '', n),
+                r"\s",
+                "-",
+                re.sub(r"[\"&\'()+,/:<>?\[\]\\`{}|]", "", n),
             ),
         ),
     )
+
 ```
 
 Note that the function is longer, but the concepts are isolated on a line.
@@ -495,7 +504,7 @@ Consider the
 ```py
 def walk_tree(dirname, file_re=None):
     fr = file_re
-    if fr and not hasattr(fr, 'search'):
+    if fr and not hasattr(fr, "search"):
         fr = re.compile(fr)
     dirname = py_path(dirname).realpath()
     dn = str(dirname)
@@ -507,6 +516,7 @@ def walk_tree(dirname, file_re=None):
                 continue
             res.append(p)
     return sorted(res)
+
 ```
 
 There are too many local variables. Here's the
@@ -516,7 +526,6 @@ cognitive load:
 
 ```py
 def walk_tree(dirname, file_re=None):
-
     def _walk(dirname):
         for r, _, x in os.walk(dirname, topdown=True, onerror=None, followlinks=False):
             r = py_path(r)
@@ -526,7 +535,7 @@ def walk_tree(dirname, file_re=None):
     if not file_re:
         res = _walk(dirname)
     else:
-        if not hasattr(file_re, 'search'):
+        if not hasattr(file_re, "search"):
             file_re = re.compile(file_re)
         d = py_path(dirname)
         res = []
@@ -534,6 +543,7 @@ def walk_tree(dirname, file_re=None):
             if file_re.search(d.bestrelpath(p)):
                 res.append(p)
     return sorted(res)
+
 ```
 
 Several improvements happened as a result of this refactoring:
@@ -564,7 +574,8 @@ in Django:
 ```py
 from django.contrib.auth.decorators import login_required
 
-@login_required(redirect_field_name='my_redirect_field')
+
+@login_required(redirect_field_name="my_redirect_field")
 def my_view(request):
     ...
 ```
@@ -586,11 +597,11 @@ example in the previous section, we have this formulation for
 eliminating problematic characters in file name attachments:
 
 ```py
-'{}.py'.format(
+"{}.py".format(
     re.sub(
-        r'\s',
-        '-',
-        re.sub(r'[\"&\'()+,/:<>?\[\]\\`{}|]', '', n),
+        r"\s",
+        "-",
+        re.sub(r"[\"&\'()+,/:<>?\[\]\\`{}|]", "", n),
     ),
 )
 ```
@@ -599,9 +610,8 @@ What is missing? Semicolon, dollar, and a few others. Rather, we
 should use deny by default, that is, something like:
 
 ```py
-'{}.py'.format(
-    re.sub(r'[^\w]+', '-', n).strip('-') or 'script'
-)
+"{}.py".format(re.sub(r"[^\w]+", "-", n).strip("-") or "script")
+
 ```
 
 Anything that's not an alphanumeric gets turned into a dash. Multiple
@@ -667,7 +677,7 @@ and
 
 ```python
 # POSIT: notebook_dir_base in containers/radiasoft/beamsim-jupyter/build.sh
-'bind': '/home/{{ pillar.jupyterhub.jupyter_guest_user }}/jupyter',
+"bind": "/home/{{ pillar.jupyterhub.jupyter_guest_user }}/jupyter",
 ```
 
 When a value becomes
@@ -790,7 +800,7 @@ The [sh](https://amoffat.github.io/sh/) module dynamically imports
 names like this:
 
 ```python
-sh.ls('/')
+sh.ls("/")
 ```
 
 The `ls` name does not exist in the module `sh`. It's dynamically
@@ -827,11 +837,11 @@ but within a string, a `/` means something different (a literal).
 This is significant, because:
 
 ```python
->>> os.chdir('/tmp')
->>> py.path.local('a/b')
-local('/tmp/a/b')
->>> py.path.local('a')/py.path.local('b')
-local('/tmp/a/tmp/b')
+>>> os.chdir("/tmp")
+>>> py.path.local("a/b")
+local("/tmp/a/b")
+>>> py.path.local("a")/py.path.local("b")
+local("/tmp/a/tmp/b")
 ```
 
 That's a problem. Is it a bug? If it is a bug and the semantics
@@ -958,7 +968,7 @@ Take the following example from this
 [PR comment](https://github.com/radiasoft/sirepo/pull/4211#discussion_r834910862):
 
 ```python
-pkunit.pkeq(r.models.simulation.name, 'Scooby Doo')
+pkunit.pkeq(r.models.simulation.name, "Scooby Doo")
 ```
 
 Instead of testing whether `r.models.simulation.name` is equal to
@@ -967,7 +977,7 @@ to know if we’ve gotten models back at all. The following change
 makes the test more robust.
 
 ```python
-pkunit.pkok(r.get('models'), 'no models r={}', r)
+pkunit.pkok(r.get("models"), "no models r={}", r)
 ```
 
 
@@ -989,26 +999,24 @@ A close cousin of guard clauses (and usually used in conjunction with them)
 is inverting the if condition.
 ```python
 if my_sentinel:
-  do_foo()
-  do_bar()
-  return x
+    do_foo()
+    do_bar()
+    return x
 return y
 
-#Inverting the if condition to reduce nesting
+# Inverting the if condition to reduce nesting
 if not my_sentinel:
-  return y
+    return y
 do_foo()
 do_bar()
 return x
+
 ```
 
 ### Explicit concatenation
 Python will concatenate strings for you implicitly
 ```python
-print(
-  'hello'
-  ' world'
-)
+print("hello" " world")
 ```
 This has a tendency to lead to bugs. For example, someone working on that
 code may add a comma after `'hello'` thinking they are different args to the print
@@ -1016,10 +1024,7 @@ function. That leads to the string `hello  world`. Notice they difference?
 After adding the comma there are now two spaces between hello and world. Subtle
 behavior like that leads to subtle bugs which are never fun to debug.
 ```python
-print(
-  'hello'
-  + ' world'
-)
+print("hello" + " world")
 ```
 
 ### Use the Program Stack
