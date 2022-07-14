@@ -65,16 +65,16 @@ GNUInstallDirs_get_absolute_install_dir(CMAKE_INSTALL_FULL_LIBDIR CMAKE_INSTALL_
 import sys
 
 for p in sys.argv[1:]:
-    d = ''
+    d = ""
     with open(p) as f:
         for l in p.readlines():
-            if 'include(GNUInstallDirs' in l:
-                l += '''
+            if "include(GNUInstallDirs" in l:
+                l += """
 set(CMAKE_INSTALL_LIBDIR "lib" CACHE PATH "Library installation directory." FORCE)
 GNUInstallDirs_get_absolute_install_dir(CMAKE_INSTALL_FULL_LIBDIR CMAKE_INSTALL_LIBDIR)
-'''
+"""
             d += l
-    with open(p, 'w') as f:
+    with open(p, "w") as f:
         f.write(d)
 ```
 
