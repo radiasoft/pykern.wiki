@@ -57,11 +57,10 @@ The proposed solution would look something like this:
 
 ```python
 class Main(object):
-
     @classmethod
     def b_config_handler(cls, cfg):
-        cfg('param1', int, 'something configured with an int')
-        cfg('param2', float, 'something else configured')
+        cfg("param1", int, "something configured with an int")
+        cfg("param2", float, "something else configured")
 
     def b_importer_handler(cls):
 
