@@ -22,7 +22,7 @@ for my $x (split('', 'abc')) {
 In Python, this is simply:
 
 ```python
-for x in 'abc':
+for x in "abc":
     print(x)
 ```
 
@@ -33,7 +33,7 @@ Nice. This can be useful, but it can also be a gotcha.
 This is obvious:
 
 ```python
-for c in ('abc', 'def', 'ghi'):
+for c in ("abc", "def", "ghi"):
     print(c)
 ```
 ```
@@ -45,7 +45,7 @@ ghi
 This is not:
 
 ```python
-for c in ('abc'):
+for c in ("abc"):
     print(c)
 ```
 ```
@@ -60,7 +60,7 @@ Perl defines the evaluation of an expression in terms of the context in which it
 In Python, to turn a single expression into a tuple, follow it with a comma (note the parens on tuples are optional):
 
 ```python
-for c in 'abc',:
+for c in ("abc",):
     print(c)
 ```
 ```
@@ -70,7 +70,7 @@ abc
 However, the safer code is probably just to make it a list if you are iterating over a constant list:
 
 ```python
-for c in ['abc']:
+for c in ["abc"]:
     print(c)
 ```
 
@@ -82,11 +82,15 @@ for c in ['abc']:
 def outer():
     x = 0
     y = 1
+
     def inner():
         x = 1
         return 1 + y
+
     assert inner() == 2
     assert x == 0
+
+
 outer()
 ```
 
@@ -118,20 +122,16 @@ naming the same private method in two subclasses.
 This is a legitimate way to concatenate strings:
 
 ```python
-x = 'a' 'b'
-assert x == 'ab'
+x = "a" "b"
+assert x == "ab"
 ```
 
 The problem is something like this:
 
 ```python
-x = [
-    'a',
-    'b',
-    'c'
-    'd'
-]
-assert x == ['a', 'b', 'cd']
+x = ["a", "b", "c" "d"]
+assert x == ["a", "b", "cd"]
+
 ```
 
 You don't normally put a trailing comma in Python, like in Perl, so you
@@ -146,7 +146,8 @@ an builtin object from a name, you have to:
 
 ```python
 import __builtin__
-int_instance = getattr(__builtin__, 'int')
+
+int_instance = getattr(__builtin__, "int")
 ```
 
 Some people say incorrectly to use `__builtins__`.  The value of
@@ -186,13 +187,13 @@ simplicity of what `platform.system()` is supposed to return.
 Some people recommend:
 
 ```
-sys.platform.startswith('linux')
+sys.platform.startswith("linux")
 ```
 
 However, I think you have to do:
 
 ```
-sys.platform.startswith('win32')
+sys.platform.startswith("win32")
 ```
 
 `win32` is fixed, because Microsoft doesn't want `win64`.
@@ -221,7 +222,7 @@ isinstance(setuptools.command.test.test, object)
 If it isn't, you have to be explicit (like in old-style perl):
 
 ```python
-def initialize_options()
+def initialize_options():
     setuptools.command.test.test.initialize_options(self)
 ```
 
@@ -327,7 +328,7 @@ whereas `os.path.join` does:
 
 ```python
 >>> import os.path
->> os.path.join('/a', '/b')
+>> os.path.join("/a", "/b")
 '/b'
 ```
 
