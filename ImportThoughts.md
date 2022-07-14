@@ -108,7 +108,8 @@ To import, a module would simply:
 
 ```python
 from pybivio import b_import
-_FOO = b_import('model.foo')
+
+_FOO = b_import("model.foo")
 ```
 
 Since this will be a heavily used feature, we will break the re-export rule
@@ -141,7 +142,8 @@ The root package path needs to be configured at program startup. It has to be so
 
 ```python
 from pybivio.b_importer import set_import_path
-set_import_path(['cal54', 'pybivio'])
+
+set_import_path(["cal54", "pybivio"])
 ```
 
 The question is which module is reponsible to do this. In BOP, there are very few entry
@@ -167,14 +169,16 @@ The implementation of `pybivio` might be:
 
 ```python
 from pybivio import b_import
-b_import('b_commander').main()
+
+b_import("b_commander").main()
 ```
 
 And, `petshop` might be:
 
 ```python
 from petshop import b_import
-b_import('b_commander').main()
+
+b_import("b_commander").main()
 ```
 
 The `petshop` module would import `pybivio` and then
