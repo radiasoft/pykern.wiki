@@ -169,6 +169,18 @@ the error message.
 
 https://www.robnagler.com/2015/08/24/Dispatch-Do-not-Decorate.html
 
+### Define kwargs for Dispatched Functions
+
+In order to support forwards compatibility (future proof), functions
+which are dispatched to should accept `**kwargs`. This allows adding
+arguments to the dispatch without having to change all dispatched
+functions at once. Only certain functions will need the new argument
+(typically) so this reduces complexity around interface changes.  For
+example, when adding `qcall` to `python_source_for_model`, the
+interace changed, and
+[all functions had to be updated](https://github.com/radiasoft/sirepo/compare/master...5018-job-uid#diff-398d5fb2db49feeee4ae79acd42da89b125113ff12cb6724c554fdcfc5b2a852R171)
+even when only a few functions needed access to `qcall`.
+
 ### Type-Consistent Function Returns
 
 Sometimes a function does two different things and returns two
