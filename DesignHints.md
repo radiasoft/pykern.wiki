@@ -13,6 +13,9 @@ short papers about software design:
 * Use command line with pipe for complex APIs, e.g. docker and sftp,
   instead of non-language native API. The cli generated can be tested
   manually and debugged. Easier to figure out the "physics" of the API.
+* When implementing https://github.com/radiasoft/sirepo/pull/5064 I found it useful to add qcall=qcall to calls. This is a quasi typechecking thing which helped me out. I was adding this parameter to a lot of calls, and it caught some mistakes where the order of the parameters had to be different due to existing keywords vs new, required positional param (qcall).
+
+  I was thinking of noting in our style guide that passing keyword args is useful in this way, and also future proofs the interface more easily than passing positional args.
 
 ### Random Hints
 
