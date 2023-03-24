@@ -6,6 +6,7 @@ short papers about software design:
 
 ### TODO
 
+* Names should be consistent. In Sirepo, we changed some short names in codes to longer more descriptive names in the schema, but this makes it harder to debug. The names in the schema should match the codes.
 * Security Permeates Systems
 * Do not qualify imports in functions; Defer imports to avoid
   circularities in functions
