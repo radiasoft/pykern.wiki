@@ -1063,3 +1063,68 @@ make the user/caller be explicit.
 
 In Sirepo we DWIM in cases like handling a [string vs dict](https://github.com/radiasoft/sirepo/blob/master/sirepo/sim_data/__init__.py#L184)
 input. If it is a string we use it. Otherwise, we get the string out of a known place in the dict.
+
+### LBYL vs EAFP
+
+I ran into a LBYL vs EAFP issue. The code before:
+
+```py
+_timedelta = None
+try:
+d = int(days)
+if d != 0:
+_timedelta = datetime.timedelta(days=d)
+except Exception:
+pass
+return _timedelta or 0
+```
+
+The code after:
+
+```py
+_timedelta = None
+if not days:
+return 0
+d = int(days)
+if d != 0:
+_timedelta = datetime.timedelta(days=d)
+return d
+```
+
+The only time `days` would be a problem is if it were not set. This
+shouldn't technically happen, but it's a reasonable flexibility on the
+function
+([srtime.adjust_time](https://github.com/radiasoft/sirepo/blob/1e603b73f54f4128245d1dde20f4fd228fff711d/sirepo/srtime.py#L27)).
+
+The interface of adjust_time had to change. I mistakenly return
+`_timedelta` when I should have returned `d`. That was the defect that
+was fixed in the "code after" (above).
+
+The defect would have been caught by a type check if the receiving
+variable had been typed, too. Python/mpy/pytype doesn't support
+this. The receiving variable was being used in a message send, which
+would have caught this:
+
+```py
+days = adjust_time(days)
+(
+            await self.call_api("adjustSupervisorSrtime",
+            kwargs=PKDict(days=days))
+            ).destroy()
+            ```
+
+LBYL is more appropriate for this code, and would have given me a clue
+as to the error. The `pass` above was far too coarse and the try block
+was too broad.
+
+EAFP should only be used in narrowly checked circumstances. It may be
+that you understand the code at the time. That's not the problem. It's
+when you are modifying the code that something like this is missed.
+
+The test that was failing was supervisor_purge_free_sims_test.py. I
+was also running into troubles in conftest.py which caused enough
+confusion that I had no idea what was going on. To find the defect, I
+had to fix conftest.py first, and then slowly figure out what was
+failing where.
+
+This is definitely one chalked up to "type checking is fail fast".
