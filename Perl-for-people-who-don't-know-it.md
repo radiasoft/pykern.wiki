@@ -1,4 +1,4 @@
-We don't write much Perl at RadiasSoft but it still does crop up once in a
+We don't write much Perl at RadiaSoft but it still does crop up once in a
 while. Usually in contexts for manipulating text (ex [fixing up
 CMakeLists.txt](https://github.com/radiasoft/download/blob/eeb46bff27b549d7d9be16c7912b83b227635a07/installers/rpm-code/codes.sh#L25)). This
 document is to help folks who don't know Perl learn enough
@@ -6,7 +6,7 @@ of it to read our code that uses Perl and hopefully write some of
 their own.
 
 ### `$_`
-[Documentation](https://squareperl.com/en/perl-default-variable)<br/>
+[Documentation](https://perldoc.perl.org/variables/$_)<br/>
 `$_` is the default variable. There are commands that use the default variable when no args are supplied (ex print)
 
 ### `perl -pi -e`
@@ -18,6 +18,12 @@ their own.
 ```bash
 # prints the line number and line for each line in file.txt
 perl -p -e '$_ = "$.: $_"' file.txt
+```
+
+### Text substitution
+```bash
+# Replace foo with bar in file.txt
+perl -pi -e 's/foo/bar/' file.txt
 ```
 
 ### `.=`
@@ -38,12 +44,6 @@ perl -e '$_ = "foo"; $_ .= "bar"; print($_)'
 perl -e 'print q{"hello world"}'
 # Quotes are lost
 perl -e 'print "hello world"'
-```
-
-### Text substitution
-```bash
-# Replace foo with bar in file.txt
-perl -pi -e 's/foo/bar/' file.txt
 ```
 
 ### Understanding
