@@ -286,7 +286,7 @@ Sets up `work_dir()` by iterating the ``/*.in`` subdirectory in `data_dir()`. Ev
 
 All files in `data_dir()` in the sub-directory ``<case-name>.out`` are `expect` files. Each of these `expect` files can be compared to the corresponding `work_dir()` actual file using `file_eq`.
 
-To generate the expected test data, `touch` the file in the appropriate `.out` directory. The test will show you the differences and output a command to correct the data. This is easier and more reliable than generating the csv yourself.
+To generate `expect` files for testing, `touch` the file in the appropriate `.out` directory. The test will show you the differences and output a command to correct the data. This is easier and more reliable than generating the csv yourself.
 
 Returns:
     py.path.local: case directory created in work_dir (also PWD)
