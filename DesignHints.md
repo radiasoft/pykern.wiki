@@ -5,7 +5,7 @@ short papers about software design:
 * [Taste for Makers](http://www.paulgraham.com/taste.html) by [Paul Graham](https://en.wikipedia.org/wiki/Paul_Graham_(computer_programmer))
 
 ### TODO
-
+* Do not use `assert` instead use `raise AssertionError`. See https://github.com/radiasoft/pykern/wiki/DesignHints
 * Names should be consistent. In Sirepo, we changed some short names in codes to longer more descriptive names in the schema, but this makes it harder to debug. The names in the schema should match the codes.
 * Security Permeates Systems
 * Do not qualify imports in functions; Defer imports to avoid
