@@ -47,6 +47,13 @@ Click on Save.
 
 You may want to edit `docs/index.rst` with a longer description.
 
+To test in your development environment. 
+
+```sh
+cd <top-level>
+pykern sphinx build 
+```
+
 ### Pushing to PyPI
 
 Projex can push your project to PyPI. This should be done through our
