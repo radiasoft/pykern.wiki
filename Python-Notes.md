@@ -1,4 +1,4 @@
-### Global Interpreter Lock (GIL)
+### Global Interpreter Lock
 
 The Global Interpreter Lock (GIL) is not what people think it is. I often see code [like this](https://github.com/pyepics/pyepics/blob/4a4caebd92b75ee21c774cfc33c05ae77f4d1f97/epics/ca.py#L260):
 
