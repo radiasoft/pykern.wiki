@@ -42,7 +42,11 @@ $ python cpu_bound.py
 
 You can see both increments happening on the same variable.
 
-The GIL prevents Python from executing concurrently, but [unlike (asyncio) coroutines](https://www.robnagler.com/2025/03/01/Coroutines.html), Python threads do preempt one another *at any point* so any code that is compute intensive (aka high throughput or high performance computing) should run in a separate Python interpreter. Most applications are not compute intensive. Asynchronous applications, e.g. user interfaces or EPICS control systems, do require *preemptable* concurrency, which Python threading supports very well.
+The GIL prevents Python from executing concurrently, but [unlike (asyncio) coroutines](https://www.robnagler.com/2025/03/01/Coroutines.html), Python threads do preempt one another *at any point* 
+
+interpreter is a bunch of memory so it needs lock. you use locks to update the shared state in the python interpreter. it's not parallel, which compute intensive tasks need, it's fully asynchoronous which UI and device driver code needs.
+
+so any code that is compute intensive (aka high throughput or high performance computing) should run in a separate Python interpreter. Most applications are not compute intensive. Asynchronous applications, e.g. user interfaces or EPICS control systems, do require *preemptable* concurrency, which Python threading supports very well.
 
 ### `in` consumes an iterable
 
